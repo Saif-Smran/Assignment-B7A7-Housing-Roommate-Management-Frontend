@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getAdminDashboardStats,
   getAdminProperties,
@@ -9,192 +9,222 @@ import {
 import {
   getApplicationsForProperties,
   getMyApplications,
-  syncPaidOwnerApplications,
+  updateApplicationStatus,
 } from "@/api/applications.api";
-import { getMyPayments, getOwnerEarnings } from "@/api/payments.api";
-import { getProperties } from "@/api/properties.api";
-import { getMaintenanceRequests, getViewingRequests } from "@/api/viewings.api";
+import { ApiError } from "@/api/client";
+import {
+  getAdminPayments,
+  getMyPayments,
+  getOwnerEarnings,
+} from "@/api/payments.api";
+import {
+  createProperty,
+  deleteProperty,
+  getProperties,
+  updateProperty,
+} from "@/api/properties.api";
+import {
+  getMaintenanceRequests,
+  getViewingRequests,
+  updateViewingRequestStatus,
+} from "@/api/viewings.api";
 import type {
+  ApiResponse,
   ApplicationFilterParams,
+  ApplicationStatus,
   PaymentFilterParams,
+  PropertyDetails,
   PropertyFilterParams,
+  Role,
+  ViewingStatus,
 } from "@/interfaces";
 import { useAuth } from "@/providers/auth.provider";
+
+function unwrapApiData<T>(response: ApiResponse<T>): T {
+  if (!response.success) {
+    throw new ApiError(
+      response.message || "Request failed",
+      response.statusCode ?? 500,
+      response.errors,
+    );
+  }
+  return response.data;
+}
 
 // ==================== TENANT HOOKS ====================
 
 export function useTenantDashboardQuery() {
-  const { token } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["tenant", "overview", token],
+    queryKey: ["tenant", "overview", user?.id],
     queryFn: async () => {
       const [applicationsRes, viewingsRes, paymentsRes] = await Promise.all([
-        getMyApplications(token || undefined),
-        getViewingRequests(token || undefined),
-        getMyPayments(
-          { limit: 50, sortBy: "createdAt", sortOrder: "desc" },
-          token || undefined,
-        ),
+        getMyApplications(),
+        getViewingRequests(),
+        getMyPayments({ limit: 50, sortBy: "createdAt", sortOrder: "desc" }),
       ]);
+      const applications = unwrapApiData(applicationsRes);
+      const viewings = unwrapApiData(viewingsRes);
+      const payments = unwrapApiData(paymentsRes);
+
       return {
-        applications: applicationsRes.data?.items ?? [],
-        viewings: viewingsRes.data?.items ?? [],
-        payments: paymentsRes.data?.items ?? [],
+        applications: applications?.items ?? [],
+        viewings: viewings?.items ?? [],
+        payments: payments?.items ?? [],
       };
     },
-    enabled: Boolean(token),
+    enabled: isAuthenticated,
   });
 }
 
 export function useTenantApplicationsQuery(params?: ApplicationFilterParams) {
-  const { token } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["tenant", "applications", token, params],
+    queryKey: ["tenant", "applications", user?.id, params],
     queryFn: async () => {
-      const res = await getMyApplications(token || undefined);
-      return res.data?.items ?? [];
+      const data = unwrapApiData(await getMyApplications(params));
+      return data?.items ?? [];
     },
-    enabled: Boolean(token),
+    enabled: isAuthenticated,
   });
 }
 
 export function useTenantPaymentsQuery(params?: PaymentFilterParams) {
-  const { token } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["tenant", "payments", token, params],
+    queryKey: ["tenant", "payments", user?.id, params],
     queryFn: async () => {
-      const res = await getMyPayments(params, token || undefined);
-      return res.data?.items ?? [];
+      const data = unwrapApiData(await getMyPayments(params));
+      return data?.items ?? [];
     },
-    enabled: Boolean(token),
+    enabled: isAuthenticated,
   });
 }
 
 export function useTenantViewingsQuery() {
-  const { token } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["tenant", "viewings", token],
+    queryKey: ["tenant", "viewings", user?.id],
     queryFn: async () => {
-      const res = await getViewingRequests(token || undefined);
-      return res.data?.items ?? [];
+      const data = unwrapApiData(await getViewingRequests());
+      return data?.items ?? [];
     },
-    enabled: Boolean(token),
+    enabled: isAuthenticated,
   });
 }
 
 // ==================== OWNER HOOKS ====================
 
 export function useOwnerDashboardQuery() {
-  const { token } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["owner", "overview", token],
+    queryKey: ["owner", "overview", user?.id],
     queryFn: async () => {
       const [propertiesRes, viewingsRes, earningsRes] = await Promise.all([
-        getProperties(undefined, token || undefined),
-        getViewingRequests(token || undefined),
-        getOwnerEarnings(token || undefined),
+        getProperties(),
+        getViewingRequests(),
+        getOwnerEarnings(),
       ]);
+      const properties = unwrapApiData(propertiesRes);
+      const viewings = unwrapApiData(viewingsRes);
+      const earnings = unwrapApiData(earningsRes);
+
       return {
-        properties: propertiesRes.data?.items ?? [],
-        viewings: viewingsRes.data?.items ?? [],
-        earnings: earningsRes.data ?? null,
+        properties: properties?.items ?? [],
+        viewings: viewings?.items ?? [],
+        earnings: earnings ?? null,
       };
     },
-    enabled: Boolean(token),
+    enabled: isAuthenticated,
   });
 }
 
 export function useOwnerFullDashboardQuery() {
-  const { token } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["owner", "full-overview", token],
+    queryKey: ["owner", "full-overview", user?.id],
     queryFn: async () => {
-      const properties = await getProperties({ limit: 50 }, token || undefined);
-      const propertyIds = properties.data?.items.map((p) => p.id) ?? [];
-      const applicationsPromise = getApplicationsForProperties(
-        propertyIds,
-        token || undefined,
-      );
-      const [applications, viewings, maintenance, earningsRes] =
+      const propertiesData = unwrapApiData(await getProperties({ limit: 50 }));
+      const propertyItems = propertiesData?.items ?? [];
+      const propertyIds = propertyItems.map((p) => p.id);
+
+      const [applicationsRes, viewingsRes, maintenanceRes, earningsRes] =
         await Promise.all([
-          applicationsPromise,
-          getViewingRequests(token || undefined),
-          getMaintenanceRequests(token || undefined),
-          getOwnerEarnings(token || undefined),
+          getApplicationsForProperties(propertyIds),
+          getViewingRequests(),
+          getMaintenanceRequests(),
+          getOwnerEarnings(),
         ]);
 
-      const ownerPayments = earningsRes.data?.payments ?? [];
-
-      await syncPaidOwnerApplications(
-        applications.data?.items ?? [],
-        ownerPayments,
-        token || undefined,
-      );
+      const applications = unwrapApiData(applicationsRes);
+      const viewings = unwrapApiData(viewingsRes);
+      const maintenance = unwrapApiData(maintenanceRes);
+      const earnings = unwrapApiData(earningsRes);
 
       return {
-        properties: properties.data?.items ?? [],
-        applications: applications.data?.items ?? [],
-        viewings: viewings.data?.items ?? [],
-        maintenance: maintenance.data?.items ?? [],
-        payments: ownerPayments,
-        earnings: earningsRes.data ?? null,
+        properties: propertyItems,
+        applications: applications?.items ?? [],
+        viewings: viewings?.items ?? [],
+        maintenance: maintenance?.items ?? [],
+        payments: earnings?.payments ?? [],
+        earnings: earnings ?? null,
       };
     },
-    enabled: Boolean(token),
+    enabled: isAuthenticated,
   });
 }
 
 export function useOwnerPropertiesQuery(params?: PropertyFilterParams) {
-  const { token } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["owner", "properties", token, params],
+    queryKey: ["owner", "properties", user?.id, params],
     queryFn: async () => {
-      const res = await getProperties(params, token || undefined);
-      return res.data?.items ?? [];
+      const data = unwrapApiData(await getProperties(params));
+      return data?.items ?? [];
     },
-    enabled: Boolean(token),
+    enabled: isAuthenticated,
   });
 }
 
 export function useOwnerEarningsQuery() {
-  const { token } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["owner", "earnings", token],
+    queryKey: ["owner", "earnings", user?.id],
     queryFn: async () => {
-      const res = await getOwnerEarnings(token || undefined);
-      return res.data ?? null;
+      const data = unwrapApiData(await getOwnerEarnings());
+      return data ?? null;
     },
-    enabled: Boolean(token),
+    enabled: isAuthenticated,
   });
 }
 
 // ==================== ADMIN HOOKS ====================
 
 export function useAdminStatsQuery() {
-  const { token } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["admin", "stats", token],
+    queryKey: ["admin", "stats", user?.id],
     queryFn: async () => {
-      const res = await getAdminDashboardStats(token || undefined);
-      return res.data ?? null;
+      const data = unwrapApiData(await getAdminDashboardStats());
+      return data ?? null;
     },
-    enabled: Boolean(token),
+    enabled: isAuthenticated,
   });
 }
 
 export function useAdminUsersQuery(params?: {
   page?: number;
   limit?: number;
-  role?: import("@/interfaces").Role;
+  role?: Role;
 }) {
-  const { token } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["admin", "users", token, params],
+    queryKey: ["admin", "users", user?.id, params],
     queryFn: async () => {
-      const res = await getAdminUsers(params, token || undefined);
-      return res.data ?? null;
+      const data = unwrapApiData(await getAdminUsers(params));
+      return data ?? null;
     },
-    enabled: Boolean(token),
+    enabled: isAuthenticated,
   });
 }
 
@@ -202,13 +232,130 @@ export function useAdminPropertiesQuery(params?: {
   page?: number;
   limit?: number;
 }) {
-  const { token } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   return useQuery({
-    queryKey: ["admin", "properties", token, params],
+    queryKey: ["admin", "properties", user?.id, params],
     queryFn: async () => {
-      const res = await getAdminProperties(params, token || undefined);
-      return res.data ?? null;
+      const data = unwrapApiData(await getAdminProperties(params));
+      return data ?? null;
     },
-    enabled: Boolean(token),
+    enabled: isAuthenticated,
+  });
+}
+
+export function useAdminPaymentsQuery(params?: PaymentFilterParams) {
+  const { isAuthenticated, user } = useAuth();
+  return useQuery({
+    queryKey: ["admin", "payments", user?.id, params],
+    queryFn: async () => {
+      const data = unwrapApiData(await getAdminPayments(params));
+      return data ?? null;
+    },
+    enabled: isAuthenticated,
+  });
+}
+
+// ==================== MUTATION HOOKS ====================
+
+export function useUpdateApplicationStatusMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      applicationId,
+      status,
+    }: {
+      applicationId: string;
+      status: ApplicationStatus;
+    }) => unwrapApiData(await updateApplicationStatus(applicationId, status)),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["owner"] });
+      void queryClient.invalidateQueries({ queryKey: ["tenant"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin"] });
+    },
+  });
+}
+
+export function useUpdateViewingStatusMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      viewingRequestId,
+      status,
+    }: {
+      viewingRequestId: string;
+      status: ViewingStatus;
+    }) =>
+      unwrapApiData(await updateViewingRequestStatus(viewingRequestId, status)),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["owner"] });
+      void queryClient.invalidateQueries({ queryKey: ["tenant"] });
+    },
+  });
+}
+
+export function useCreatePropertyMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (
+      payload: Pick<
+        PropertyDetails,
+        | "title"
+        | "description"
+        | "address"
+        | "city"
+        | "state"
+        | "country"
+        | "zipCode"
+        | "propertyType"
+        | "amenities"
+      >,
+    ) => unwrapApiData(await createProperty(payload)),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["owner"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin"] });
+    },
+  });
+}
+
+export function useUpdatePropertyMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      propertyId,
+      payload,
+    }: {
+      propertyId: string;
+      payload: Partial<
+        Pick<
+          PropertyDetails,
+          | "title"
+          | "description"
+          | "address"
+          | "city"
+          | "state"
+          | "country"
+          | "zipCode"
+          | "propertyType"
+          | "amenities"
+          | "isActive"
+        >
+      >;
+    }) => unwrapApiData(await updateProperty(propertyId, payload)),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["owner"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin"] });
+    },
+  });
+}
+
+export function useDeletePropertyMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (propertyId: string) =>
+      unwrapApiData(await deleteProperty(propertyId)),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["owner"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin"] });
+    },
   });
 }

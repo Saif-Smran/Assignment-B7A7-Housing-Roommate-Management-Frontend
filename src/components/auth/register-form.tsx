@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { GoogleLogin } from "@react-oauth/google";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
   Building2,
@@ -26,15 +27,18 @@ import {
   useGoogleAuthMutation,
   useRegisterMutation,
 } from "@/hooks/useAuthMutations";
-import type { AuthResponseData, Role } from "@/interfaces";
-import { getDashboardPath } from "@/lib/auth";
+import type { AuthResponseData } from "@/interfaces";
+import { getDashboardPath, sanitizeRedirectPath } from "@/lib/auth";
 import { useAuth } from "@/providers/auth.provider";
 import { type RegisterSchemaType, registerSchema } from "@/validation";
+
+const hasGoogleAuth = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim());
 
 export function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login } = useAuth();
+  const queryClient = useQueryClient();
+  const { login, refreshUser } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState("");
   const registerMutation = useRegisterMutation();
@@ -55,7 +59,7 @@ export function RegisterForm() {
       role: "TENANT",
       password: "",
       confirmPassword: "",
-      agreeTerms: true,
+      agreeTerms: false,
     },
   });
 
@@ -70,33 +74,22 @@ export function RegisterForm() {
     }
   }, [searchParams, setValue]);
 
-  const finishRegister = (
+  const finishRegister = async (
     response: AuthResponseData,
-    email: string,
-    fullName: string,
-    role: Role,
+    fallbackName: string,
   ) => {
-    const user = response.user || {
-      id: `user-${Date.now()}`,
-      email,
-      fullName,
-      role,
-      passwordHash: null,
-      googleId: null,
-      phone: null,
-      profileImage: null,
-      provider: "CREDENTIAL" as const,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      deletedAt: null,
-    };
+    queryClient.clear();
+    if (response.user) {
+      login(response.user);
+    } else {
+      await refreshUser();
+    }
 
-    const token =
-      response.token || response.accessToken || `session-${Date.now()}`;
-
-    login(token, user);
-    toast.success(`Welcome to UrbanMatch, ${fullName}!`);
-    router.push(getDashboardPath(user.role));
+    toast.success(
+      `Welcome to UrbanMatch, ${response.user?.fullName || fallbackName}!`,
+    );
+    const safeRedirect = sanitizeRedirectPath(searchParams.get("redirect"));
+    router.push(safeRedirect ?? getDashboardPath(response.user?.role));
   };
 
   const onSubmit = (data: RegisterSchemaType) => {
@@ -112,7 +105,7 @@ export function RegisterForm() {
       {
         onSuccess: (response) => {
           if (response.success && response.data) {
-            finishRegister(response.data, data.email, data.fullName, data.role);
+            void finishRegister(response.data, data.fullName);
           } else {
             setServerError(
               response.message || "Unable to create your account.",
@@ -272,7 +265,7 @@ export function RegisterForm() {
                     id="register-password"
                     type={showPassword ? "text" : "password"}
                     {...register("password")}
-                    placeholder="At least 6 characters"
+                    placeholder="At least 8 characters"
                     className="h-11 rounded-2xl px-10"
                   />
                   <button
@@ -332,7 +325,7 @@ export function RegisterForm() {
                 className="text-xs text-muted-foreground"
               >
                 I agree to the{" "}
-                <Link href="/faq" className="text-indigo-600 underline">
+                <Link href="/terms" className="text-indigo-600 underline">
                   Terms of Service
                 </Link>{" "}
                 and Privacy Policy.
@@ -359,43 +352,44 @@ export function RegisterForm() {
             </Button>
           </form>
 
-          <div className="my-6 flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            or sign up with
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          {hasGoogleAuth && (
+            <>
+              <div className="my-6 flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
+                <span className="h-px flex-1 bg-border" />
+                or sign up with
+                <span className="h-px flex-1 bg-border" />
+              </div>
 
-          <div className="flex justify-center">
-            <GoogleLogin
-              onSuccess={({ credential }) => {
-                if (credential) {
-                  googleMutation.mutate(
-                    { idToken: credential, role: selectedRole },
-                    {
-                      onSuccess: (response) => {
-                        if (response.success && response.data) {
-                          finishRegister(
-                            response.data,
-                            "google-user@example.com",
-                            "Google User",
-                            selectedRole,
-                          );
-                        } else {
-                          toast.error(
-                            response.message || "Google sign in failed.",
-                          );
-                        }
-                      },
-                      onError: (err) => {
-                        toast.error(err.message || "Google sign in failed.");
-                      },
-                    },
-                  );
-                }
-              }}
-              onError={() => toast.error("Google sign in was cancelled.")}
-            />
-          </div>
+              <div className="flex justify-center">
+                <GoogleLogin
+                  onSuccess={({ credential }) => {
+                    if (credential) {
+                      googleMutation.mutate(
+                        { idToken: credential, role: selectedRole },
+                        {
+                          onSuccess: (response) => {
+                            if (response.success && response.data) {
+                              void finishRegister(response.data, "User");
+                            } else {
+                              toast.error(
+                                response.message || "Google sign in failed.",
+                              );
+                            }
+                          },
+                          onError: (err) => {
+                            toast.error(
+                              err.message || "Google sign in failed.",
+                            );
+                          },
+                        },
+                      );
+                    }
+                  }}
+                  onError={() => toast.error("Google sign in was cancelled.")}
+                />
+              </div>
+            </>
+          )}
 
           <p className="mt-6 text-center text-xs text-muted-foreground">
             Already have an account?{" "}

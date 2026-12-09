@@ -20,55 +20,58 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Application } from "@/interfaces";
-import { getAuthToken } from "@/lib/auth";
 
 export default function OwnerApplicationsPage() {
   const [applications, setApplications] = useState<Application[]>([]);
+  const [roomLabels, setRoomLabels] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
-  const token = getAuthToken() || undefined;
 
   useEffect(() => {
     async function loadApplications() {
-      const propertyResponse = await getProperties({ limit: 100 }, token);
+      const propertyResponse = await getProperties({ limit: 100 });
       if (!propertyResponse.success) {
         toast.error(propertyResponse.message || "Unable to load properties.");
         setLoading(false);
         return;
       }
       const ownedProperties = propertyResponse.data?.items ?? [];
+      const labels: Record<string, string> = {};
+      for (const property of ownedProperties) {
+        for (const room of property.rooms ?? []) {
+          labels[room.id] = `${property.title} · ${
+            room.roomNumber ? `Room #${room.roomNumber}` : room.roomType
+          }`;
+        }
+      }
+      setRoomLabels(labels);
+
       const response = await getApplicationsForProperties(
         ownedProperties.map((property) => property.id),
-        token,
       );
       if (!response.success) {
         toast.error(response.message || "Unable to load applications.");
       } else {
-        const applications = response.data?.items ?? [];
-        const paymentsResponse = await getMyPayments(
-          { status: "COMPLETED", limit: 100 },
-          token,
-        );
+        const items = response.data?.items ?? [];
+        const paymentsResponse = await getMyPayments({
+          status: "COMPLETED",
+          limit: 100,
+        });
         await syncPaidOwnerApplications(
-          applications,
+          items,
           paymentsResponse.success ? (paymentsResponse.data?.items ?? []) : [],
-          token,
         );
-        setApplications(applications);
+        setApplications(items);
       }
       setLoading(false);
     }
     void loadApplications();
-  }, [token]);
+  }, []);
 
   async function changeStatus(
     application: Application,
     status: "APPROVED" | "REJECTED",
   ) {
-    const response = await updateApplicationStatus(
-      application.id,
-      status,
-      token,
-    );
+    const response = await updateApplicationStatus(application.id, status);
     if (!response.success) {
       toast.error(response.message || "Unable to update application.");
       return;
@@ -82,16 +85,15 @@ export default function OwnerApplicationsPage() {
   }
 
   async function assign(application: Application) {
-    const response = await assignTenantToRoom(
-      application.roomId,
-      { tenantId: application.tenantId, applicationId: application.id },
-      token,
-    );
+    const response = await assignTenantToRoom(application.roomId, {
+      tenantId: application.tenantId,
+      applicationId: application.id,
+    });
     if (!response.success) {
       toast.error(response.message || "Unable to assign tenant.");
       return;
     }
-    await updateRoom(application.roomId, { isAvailable: false }, token);
+    await updateRoom(application.roomId, { isAvailable: false });
     toast.success("Tenant assigned and room marked unavailable.");
   }
 
@@ -112,10 +114,13 @@ export default function OwnerApplicationsPage() {
               <CardContent className="space-y-4 pt-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="font-medium">Room application</p>
+                    <p className="font-medium">
+                      {roomLabels[application.roomId] ||
+                        `Room Application #${application.roomId.slice(0, 8)}`}
+                    </p>
                     <p className="text-sm text-muted-foreground">
-                      Tenant ID: {application.tenantId} · Room ID:{" "}
-                      {application.roomId}
+                      Applicant #{application.tenantId.slice(0, 8)} · Submitted{" "}
+                      {new Date(application.createdAt).toLocaleDateString()}
                     </p>
                     <p className="mt-1 text-sm">
                       Move-in:{" "}
@@ -133,6 +138,7 @@ export default function OwnerApplicationsPage() {
                   {application.status === "PENDING" && (
                     <>
                       <Button
+                        type="button"
                         size="sm"
                         onClick={() =>
                           void changeStatus(application, "APPROVED")
@@ -141,6 +147,7 @@ export default function OwnerApplicationsPage() {
                         <Check /> Approve
                       </Button>
                       <Button
+                        type="button"
                         size="sm"
                         variant="destructive"
                         onClick={() =>
@@ -153,6 +160,7 @@ export default function OwnerApplicationsPage() {
                   )}
                   {application.status === "APPROVED" && (
                     <Button
+                      type="button"
                       size="sm"
                       variant="outline"
                       onClick={() => void assign(application)}

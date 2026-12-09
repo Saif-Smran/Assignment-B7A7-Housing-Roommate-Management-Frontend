@@ -9,12 +9,28 @@ import type {
 import { fetchApi, normalizePaginatedResponse } from "./client";
 import { assignTenantToRoom, updateRoom } from "./rooms.api";
 
+function buildApplicationQuery(params?: ApplicationFilterParams): string {
+  const query = new URLSearchParams();
+  if (params?.page) query.set("page", params.page.toString());
+  if (params?.limit) query.set("limit", params.limit.toString());
+  if (params?.status) query.set("status", params.status);
+  if (params?.sortBy) query.set("sortBy", params.sortBy);
+  if (params?.sortOrder) query.set("sortOrder", params.sortOrder);
+
+  const queryString = query.toString();
+  return queryString ? `?${queryString}` : "";
+}
+
 export async function getMyApplications(
-  token?: string,
+  paramsOrToken?: ApplicationFilterParams | string,
+  maybeToken?: string,
 ): Promise<ApiResponse<PaginatedData<Application>>> {
+  const params = typeof paramsOrToken === "object" ? paramsOrToken : undefined;
+  const token = typeof paramsOrToken === "string" ? paramsOrToken : maybeToken;
+
   return normalizePaginatedResponse(
     await fetchApi<PaginatedData<Application> | Application[]>(
-      "/applications/my",
+      `/applications/my${buildApplicationQuery(params)}`,
       {},
       token,
     ),
@@ -25,17 +41,9 @@ export async function getApplications(
   params?: ApplicationFilterParams,
   token?: string,
 ): Promise<ApiResponse<PaginatedData<Application>>> {
-  const query = new URLSearchParams();
-  if (params?.page) query.set("page", params.page.toString());
-  if (params?.limit) query.set("limit", params.limit.toString());
-  if (params?.status) query.set("status", params.status);
-  if (params?.sortBy) query.set("sortBy", params.sortBy);
-  if (params?.sortOrder) query.set("sortOrder", params.sortOrder);
-
-  const queryString = query.toString();
   return normalizePaginatedResponse(
     await fetchApi<PaginatedData<Application> | Application[]>(
-      `/applications${queryString ? `?${queryString}` : ""}`,
+      `/applications${buildApplicationQuery(params)}`,
       {},
       token,
     ),
@@ -59,6 +67,22 @@ export async function getApplicationsForProperties(
   propertyIds: string[],
   token?: string,
 ): Promise<ApiResponse<PaginatedData<Application>>> {
+  if (propertyIds.length === 0) {
+    return {
+      success: true,
+      message: "Applications loaded.",
+      data: {
+        items: [],
+        pagination: {
+          page: 1,
+          limit: 0,
+          total: 0,
+          pages: 1,
+        },
+      },
+    };
+  }
+
   const responses = await Promise.all(
     propertyIds.map((propertyId) =>
       getApplicationsForProperty(propertyId, token),

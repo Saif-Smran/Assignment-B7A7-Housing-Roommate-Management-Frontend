@@ -45,7 +45,7 @@ export default function OwnerEarningsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-2xl font-bold">
-                BDT {total.toLocaleString()}
+                ৳{total.toLocaleString()}
               </CardContent>
             </Card>
             <Card>
@@ -98,7 +98,7 @@ export default function OwnerEarningsPage() {
                         </td>
                         <td className="p-3">{payment.paymentType}</td>
                         <td className="p-3 font-medium">
-                          {payment.currency} {payment.amount.toLocaleString()}
+                          ৳{payment.amount.toLocaleString()}
                         </td>
                         <td className="p-3 text-muted-foreground">
                           {payment.transactionId ?? "Pending"}

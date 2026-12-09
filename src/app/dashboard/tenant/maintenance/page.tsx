@@ -20,7 +20,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { Application, MaintenanceRequest, Room } from "@/interfaces";
-import { getAuthToken } from "@/lib/auth";
 
 type ApprovedRoom = { application: Application; room: Room };
 export default function TenantMaintenancePage() {
@@ -29,12 +28,12 @@ export default function TenantMaintenancePage() {
   const [roomId, setRoomId] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const token = getAuthToken() || undefined;
+
   useEffect(() => {
     async function load() {
       const [applicationsResponse, requestsResponse] = await Promise.all([
-        getMyApplications(token),
-        getMaintenanceRequests(token),
+        getMyApplications(),
+        getMaintenanceRequests(),
       ]);
       if (requestsResponse.success)
         setRequests(requestsResponse.data?.items ?? []);
@@ -55,7 +54,7 @@ export default function TenantMaintenancePage() {
       const roomResults = await Promise.all(
         approved.map(async (application) => ({
           application,
-          response: await getRoomById(application.roomId, token),
+          response: await getRoomById(application.roomId),
         })),
       );
       const approvedRooms = roomResults.flatMap(({ application, response }) =>
@@ -68,33 +67,38 @@ export default function TenantMaintenancePage() {
       setLoading(false);
     }
     void load();
-  }, [token]);
+  }, []);
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!roomId) {
       toast.error("Select an approved room first.");
       return;
     }
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     setSubmitting(true);
-    const response = await createMaintenanceRequest(
-      roomId,
-      {
-        title: String(form.get("title")),
-        description: String(form.get("description")),
-        priority: String(form.get("priority")) as "LOW" | "MEDIUM" | "HIGH",
-      },
-      token,
-    );
+    const response = await createMaintenanceRequest(roomId, {
+      title: String(form.get("title")),
+      description: String(form.get("description")),
+      priority: String(form.get("priority")) as "LOW" | "MEDIUM" | "HIGH",
+    });
     if (!response.success)
       toast.error(response.message || "Unable to submit maintenance request.");
     else {
       setRequests((current) => [response.data, ...current]);
-      event.currentTarget.reset();
+      formElement.reset();
       toast.success("Maintenance request submitted.");
     }
     setSubmitting(false);
   }
+
+  const roomLabelMap = new Map(
+    rooms.map(({ room }) => [
+      room.id,
+      room.roomNumber ? `Room #${room.roomNumber}` : room.roomType,
+    ]),
+  );
   return (
     <section className={tenantSectionClass}>
       <TenantPageHeader
@@ -177,7 +181,7 @@ export default function TenantMaintenancePage() {
                     />
                   </label>
                   <div>
-                    <Button disabled={submitting}>
+                    <Button type="submit" disabled={submitting}>
                       <Send /> {submitting ? "Submitting..." : "Submit request"}
                     </Button>
                   </div>
@@ -198,7 +202,9 @@ export default function TenantMaintenancePage() {
                       <div>
                         <p className="font-medium">{request.title}</p>
                         <p className="text-sm text-muted-foreground">
-                          Room {request.roomId} · {request.priority}
+                          {roomLabelMap.get(request.roomId) ||
+                            `Unit #${request.roomId.slice(0, 8)}`}{" "}
+                          · {request.priority}
                         </p>
                         <p className="mt-1 text-sm">{request.description}</p>
                       </div>

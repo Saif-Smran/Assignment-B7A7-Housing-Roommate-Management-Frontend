@@ -1,6 +1,5 @@
 "use client";
 
-import { Lottie } from "lottie-react";
 import {
   Building,
   CheckCircle2,
@@ -9,7 +8,13 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import type { AuthLottieProps } from "@/interfaces";
+
+const Lottie = dynamic(() => import("lottie-react").then((mod) => mod.Lottie), {
+  ssr: false,
+});
 
 // Modern vector-driven Lottie JSON data for Login (Security, Keys & Urban Housing)
 const loginLottieData = {
@@ -194,8 +199,6 @@ const registerLottieData = {
   ],
 };
 
-import type { AuthLottieProps } from "@/interfaces";
-
 export function AuthLottie({ type }: AuthLottieProps) {
   const [mounted, setMounted] = useState(false);
 
@@ -206,10 +209,10 @@ export function AuthLottie({ type }: AuthLottieProps) {
   const isLogin = type === "login";
 
   return (
-    <div className="relative flex flex-col items-center justify-center p-8 lg:p-12 h-full min-h-[460px] overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950/40 via-purple-950/30 to-background/90 border border-white/10 backdrop-blur-xl shadow-2xl group">
+    <div className="relative flex flex-col items-center justify-center p-8 lg:p-12 h-full min-h-[460px] overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 border border-indigo-500/20 text-white shadow-2xl group">
       {/* Background Ambient Glows */}
-      <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-indigo-600/20 blur-3xl group-hover:bg-indigo-600/30 transition-all duration-700 pointer-events-none" />
-      <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-purple-600/20 blur-3xl group-hover:bg-purple-600/30 transition-all duration-700 pointer-events-none" />
+      <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-indigo-600/25 blur-3xl group-hover:bg-indigo-600/35 transition-all duration-700 pointer-events-none" />
+      <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-purple-600/25 blur-3xl group-hover:bg-purple-600/35 transition-all duration-700 pointer-events-none" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-96 w-96 rounded-full bg-pink-500/10 blur-3xl pointer-events-none" />
 
       {/* Main Lottie / Animated Visual Section */}
@@ -235,7 +238,7 @@ export function AuthLottie({ type }: AuthLottieProps) {
           <span>
             {isLogin
               ? "Welcome Back to UrbanMatch!"
-              : "Join 15,000+ Room Hunters!"}
+              : "Join Verified Room Seekers!"}
           </span>
         </div>
 
@@ -246,17 +249,17 @@ export function AuthLottie({ type }: AuthLottieProps) {
               ? "Find Your Ideal Living Space"
               : "Create Your Roommate Profile"}
           </h3>
-          <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-xs">
+          <p className="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xs">
             {isLogin
-              ? "Access verified room listings, manage booking applications, and chat directly with verified hosts."
+              ? "Access verified room listings, manage booking applications, and connect directly with verified hosts."
               : "Discover compatible roommates, list your properties with zero commission fees, and book room viewings."}
           </p>
         </div>
 
         {/* Floating Feature Badges Grid */}
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-          <div className="flex items-center gap-2.5 rounded-2xl bg-white/5 p-3 backdrop-blur-md border border-white/10 transition-all hover:bg-white/10 hover:border-indigo-500/30">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-400">
+          <div className="flex items-center gap-2.5 rounded-2xl bg-white/10 p-3 backdrop-blur-md border border-white/15 transition-all hover:bg-white/15 hover:border-indigo-400/40">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/25 text-indigo-300">
               {isLogin ? (
                 <ShieldCheck className="h-4 w-4" />
               ) : (
@@ -267,14 +270,14 @@ export function AuthLottie({ type }: AuthLottieProps) {
               <p className="text-xs font-semibold text-white">
                 {isLogin ? "Verified Hosts" : "Smart Matching"}
               </p>
-              <p className="text-[10px] text-muted-foreground">
-                {isLogin ? "100% Background Checked" : "AI Compatibility Score"}
+              <p className="text-[10px] text-slate-300">
+                {isLogin ? "100% Identity Screened" : "Compatibility Scoring"}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 rounded-2xl bg-white/5 p-3 backdrop-blur-md border border-white/10 transition-all hover:bg-white/10 hover:border-purple-500/30">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-500/20 text-purple-400">
+          <div className="flex items-center gap-2.5 rounded-2xl bg-white/10 p-3 backdrop-blur-md border border-white/15 transition-all hover:bg-white/15 hover:border-purple-400/40">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-500/25 text-purple-300">
               {isLogin ? (
                 <Key className="h-4 w-4" />
               ) : (
@@ -285,8 +288,8 @@ export function AuthLottie({ type }: AuthLottieProps) {
               <p className="text-xs font-semibold text-white">
                 {isLogin ? "Secure Access" : "Zero Hidden Fees"}
               </p>
-              <p className="text-[10px] text-muted-foreground">
-                {isLogin ? "256-bit Encrypted Session" : "Transparent Pricing"}
+              <p className="text-[10px] text-slate-300">
+                {isLogin ? "HttpOnly Encrypted Session" : "Transparent Pricing"}
               </p>
             </div>
           </div>

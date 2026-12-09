@@ -3,9 +3,10 @@ import type {
   PaginatedData,
   PropertyDetails,
   PropertyFilterParams,
+  PropertyImage,
   Room,
 } from "@/interfaces";
-import { fetchApi } from "./client";
+import { fetchApi, uploadFormData } from "./client";
 
 export async function getProperties(
   params?: PropertyFilterParams,
@@ -86,6 +87,34 @@ export async function deleteProperty(
 ): Promise<ApiResponse<null>> {
   return fetchApi<null>(
     `/properties/${propertyId}`,
+    { method: "DELETE" },
+    token,
+  );
+}
+
+export async function uploadPropertyImages(
+  propertyId: string,
+  files: File[],
+  token?: string,
+): Promise<ApiResponse<PropertyImage[]>> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append("images", file);
+  }
+  return uploadFormData<PropertyImage[]>(
+    `/properties/${propertyId}/images`,
+    formData,
+    token,
+  );
+}
+
+export async function deletePropertyImage(
+  propertyId: string,
+  imageId: string,
+  token?: string,
+): Promise<ApiResponse<null>> {
+  return fetchApi<null>(
+    `/properties/${propertyId}/images/${imageId}`,
     { method: "DELETE" },
     token,
   );

@@ -1,7 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, MapPin, Phone, Send } from "lucide-react";
+import { CheckCircle2, Copy, Mail, MapPin, Phone, Send } from "lucide-react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import { z } from "zod";
@@ -18,25 +19,44 @@ const contactSchema = z.object({
 
 type ContactValues = z.infer<typeof contactSchema>;
 
+const SUPPORT_EMAIL = "support@urbanmatch.app";
+
 export default function ContactPage() {
+  const [preparedMailto, setPreparedMailto] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<ContactValues>({ resolver: zodResolver(contactSchema) });
-  const onSubmit = async () => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    reset();
-    toast.success(
-      "Your message has been received. Our team will respond soon.",
+
+  const onSubmit = (values: ContactValues) => {
+    const body = `From: ${values.name} (${values.email})\n\n${values.message}`;
+    const mailtoUrl = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+      `[UrbanMatch Support] ${values.subject}`,
+    )}&body=${encodeURIComponent(body)}`;
+
+    setPreparedMailto(mailtoUrl);
+    window.location.href = mailtoUrl;
+    toast.info(
+      "Opening your email client to send this message directly to UrbanMatch support.",
     );
+    reset();
+  };
+
+  const copySupportEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(SUPPORT_EMAIL);
+      toast.success("Support email copied to clipboard.");
+    } catch {
+      toast.info(`Email us at ${SUPPORT_EMAIL}`);
+    }
   };
 
   return (
-    <main className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
+    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
       <section className="space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
           Support
         </p>
         <h1 className="font-heading text-4xl font-bold tracking-tight">
@@ -44,27 +64,60 @@ export default function ContactPage() {
         </h1>
         <p className="text-muted-foreground">
           Have a question about a listing, application, payment, or roommate
-          matching? Send us a message.
+          matching? Draft your message below to open a direct email to our
+          support desk.
         </p>
         <div className="space-y-3 pt-4 text-sm">
+          <div className="flex items-center gap-3">
+            <Mail className="h-4 w-4 text-indigo-600 shrink-0" />
+            <span>{SUPPORT_EMAIL}</span>
+            <button
+              type="button"
+              onClick={() => void copySupportEmail()}
+              aria-label="Copy support email address"
+              className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </button>
+          </div>
           <p className="flex items-center gap-3">
-            <Mail className="h-4 w-4 text-indigo-600" />{" "}
-            support@urbanmatch-b7a6.app
+            <Phone className="h-4 w-4 text-indigo-600 shrink-0" /> +880 1700
+            000000
           </p>
           <p className="flex items-center gap-3">
-            <Phone className="h-4 w-4 text-indigo-600" /> +880 1700 000000
-          </p>
-          <p className="flex items-center gap-3">
-            <MapPin className="h-4 w-4 text-indigo-600" /> Dhanmondi, Dhaka
-            1205, Bangladesh
+            <MapPin className="h-4 w-4 text-indigo-600 shrink-0" /> Dhanmondi,
+            Dhaka 1205, Bangladesh
           </p>
         </div>
       </section>
       <Card>
         <CardHeader>
-          <CardTitle>Send a message</CardTitle>
+          <CardTitle>Send an email inquiry</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          {preparedMailto && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-300">
+              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold">
+                  Your message is ready to send via your email app.
+                </p>
+                <p className="mt-0.5 text-muted-foreground">
+                  If your mail client didn&apos;t open automatically,{" "}
+                  <a
+                    href={preparedMailto}
+                    className="font-semibold text-indigo-600 dark:text-indigo-400 underline"
+                  >
+                    click here to launch it
+                  </a>{" "}
+                  or email{" "}
+                  <span className="font-mono font-medium">{SUPPORT_EMAIL}</span>
+                  .
+                </p>
+              </div>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
@@ -103,16 +156,14 @@ export default function ContactPage() {
             </Field>
             <Button
               type="submit"
-              disabled={isSubmitting}
               className="bg-indigo-600 text-white hover:bg-indigo-700"
             >
-              <Send className="mr-2 h-4 w-4" />{" "}
-              {isSubmitting ? "Sending..." : "Send message"}
+              <Send className="mr-2 h-4 w-4" /> Compose Support Email
             </Button>
           </form>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }
 

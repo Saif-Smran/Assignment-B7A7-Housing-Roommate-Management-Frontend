@@ -3,6 +3,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 
+export function formatCurrencyBdt(amount: number): string {
+  return `৳${amount.toLocaleString()}`;
+}
+
 export function TenantPageHeader({
   title,
   description,
@@ -21,7 +25,7 @@ export function TenantPageHeader({
         >
           <ArrowLeft className="h-3 w-3" /> Overview
         </Link>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
           Tenant workspace
         </p>
         <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight">
@@ -38,7 +42,7 @@ export function TenantEmpty({ message }: { message: string }) {
   return (
     <Card className="border-dashed">
       <CardContent className="flex flex-col items-center justify-center gap-2 py-14 text-center text-sm text-muted-foreground">
-        <Inbox className="h-8 w-8 text-indigo-600" />
+        <Inbox className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
         <p>{message}</p>
       </CardContent>
     </Card>
@@ -46,10 +50,26 @@ export function TenantEmpty({ message }: { message: string }) {
 }
 
 export function tenantStatusVariant(status: string) {
-  if (["APPROVED", "COMPLETED", "CONFIRMED", "RESOLVED"].includes(status))
+  const normalized = status.toUpperCase();
+  if (
+    [
+      "APPROVED",
+      "COMPLETED",
+      "CONFIRMED",
+      "RESOLVED",
+      "AVAILABLE",
+      "ACTIVE",
+    ].includes(normalized)
+  ) {
     return "success" as const;
-  if (["REJECTED", "CANCELLED", "FAILED"].includes(status))
+  }
+  if (
+    ["REJECTED", "CANCELLED", "FAILED", "UNAVAILABLE", "INACTIVE"].includes(
+      normalized,
+    )
+  ) {
     return "destructive" as const;
+  }
   return "warning" as const;
 }
 

@@ -10,7 +10,9 @@ import {
   Search,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { getProperties } from "@/api/properties.api";
+import { tenantStatusVariant } from "@/components/tenant/tenant-ui";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTenantDashboardQuery } from "@/hooks/useQueries";
@@ -29,14 +31,6 @@ const emptyData: TenantData = {
   payments: [],
 };
 
-function statusVariant(status: string) {
-  if (["APPROVED", "COMPLETED", "CONFIRMED"].includes(status))
-    return "success" as const;
-  if (["REJECTED", "CANCELLED", "FAILED"].includes(status))
-    return "destructive" as const;
-  return "warning" as const;
-}
-
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en", {
     dateStyle: "medium",
@@ -51,6 +45,30 @@ export default function TenantDashboardPage() {
     isLoading: loading,
     error: queryError,
   } = useTenantDashboardQuery();
+  const [propertyTitles, setPropertyTitles] = useState<Record<string, string>>(
+    {},
+  );
+  const [roomLabels, setRoomLabels] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    void getProperties({ limit: 100 }).then((res) => {
+      if (res.success && res.data?.items) {
+        const pMap: Record<string, string> = {};
+        const rMap: Record<string, string> = {};
+        for (const prop of res.data.items) {
+          pMap[prop.id] = prop.title;
+          for (const room of prop.rooms ?? []) {
+            rMap[room.id] = `${prop.title} · ${
+              room.roomNumber ? `Room #${room.roomNumber}` : room.roomType
+            }`;
+          }
+        }
+        setPropertyTitles(pMap);
+        setRoomLabels(rMap);
+      }
+    });
+  }, []);
+
   const error = queryError ? "Unable to load your dashboard." : null;
   const data: TenantData = queryData ?? emptyData;
 
@@ -92,7 +110,7 @@ export default function TenantDashboardPage() {
     <section className="mx-auto max-w-7xl space-y-8 px-4 pb-10 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
             Tenant workspace
           </p>
           <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight">
@@ -133,12 +151,12 @@ export default function TenantDashboardPage() {
           },
           {
             label: "Pending payments",
-            value: `BDT ${pendingTotal.toLocaleString()}`,
+            value: `৳${pendingTotal.toLocaleString()}`,
             icon: Banknote,
           },
           {
             label: "Paid to date",
-            value: `BDT ${completedTotal.toLocaleString()}`,
+            value: `৳${completedTotal.toLocaleString()}`,
             icon: CheckCircle2,
           },
         ].map(({ label, value, icon: Icon }) => (
@@ -189,14 +207,16 @@ export default function TenantDashboardPage() {
                     key={application.id}
                     className="flex items-center justify-between gap-3 py-3 first:pt-0"
                   >
-                    <div>
-                      <p className="text-sm font-medium">Room application</p>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">
+                        {roomLabels[application.roomId] || "Room application"}
+                      </p>
                       <p className="text-xs text-muted-foreground">
                         Move-in{" "}
                         {new Date(application.moveInDate).toLocaleDateString()}
                       </p>
                     </div>
-                    <Badge variant={statusVariant(application.status)}>
+                    <Badge variant={tenantStatusVariant(application.status)}>
                       {application.status}
                     </Badge>
                   </div>
@@ -229,15 +249,16 @@ export default function TenantDashboardPage() {
                     key={viewing.id}
                     className="flex items-center justify-between gap-3 py-3 first:pt-0"
                   >
-                    <div>
-                      <p className="text-sm font-medium">
-                        {formatDate(viewing.scheduledAt)}
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">
+                        {propertyTitles[viewing.propertyId] ||
+                          "Scheduled Property Viewing"}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Property {viewing.propertyId}
+                        {formatDate(viewing.scheduledAt)}
                       </p>
                     </div>
-                    <Badge variant={statusVariant(viewing.status)}>
+                    <Badge variant={tenantStatusVariant(viewing.status)}>
                       {viewing.status}
                     </Badge>
                   </div>
@@ -278,10 +299,10 @@ export default function TenantDashboardPage() {
                       </td>
                       <td className="p-3">{payment.paymentType}</td>
                       <td className="p-3 font-medium">
-                        {payment.currency} {payment.amount.toLocaleString()}
+                        ৳{payment.amount.toLocaleString()}
                       </td>
                       <td className="p-3">
-                        <Badge variant={statusVariant(payment.status)}>
+                        <Badge variant={tenantStatusVariant(payment.status)}>
                           {payment.status}
                         </Badge>
                       </td>

@@ -1,116 +1,30 @@
 "use client";
 
-import {
-  CreditCard,
-  Search,
-} from "lucide-react";
+import { CreditCard, Search } from "lucide-react";
 import * as React from "react";
-import { toast } from "react-toastify";
-import { getMyPayments } from "@/api/payments.api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Payment } from "@/interfaces";
-import { getAuthToken } from "@/lib/auth";
-
-type AdminPayment = Pick<
-  Payment,
-  | "id"
-  | "userId"
-  | "applicationId"
-  | "amount"
-  | "paymentType"
-  | "status"
-  | "createdAt"
-  | "updatedAt"
-> & { stripePaymentIntentId?: string };
+import { useAdminPaymentsQuery } from "@/hooks/useQueries";
 
 export default function AdminPaymentsPage() {
-  const [payments, setPayments] = React.useState<AdminPayment[]>([]);
-  const [loading, setLoading] = React.useState(true);
+  const {
+    data,
+    isLoading: loading,
+    error,
+  } = useAdminPaymentsQuery({
+    limit: 100,
+    sortBy: "createdAt",
+    sortOrder: "desc",
+  });
   const [statusFilter, setStatusFilter] = React.useState<string>("ALL");
   const [searchTerm, setSearchTerm] = React.useState("");
   const [page, setPage] = React.useState(1);
   const pageSize = 8;
-  const token = getAuthToken() || undefined;
 
-  React.useEffect(() => {
-    async function loadPayments() {
-      setLoading(true);
-      try {
-        const res = await getMyPayments({ limit: 100 }, token);
-        if (res.success && res.data?.items) {
-          setPayments(res.data.items);
-        } else {
-          // If no my payments or demo mode, mock dynamic platform transactions from stats
-          setPayments([
-            {
-              id: "pm_1PqJ8kL2v9s0",
-              userId: "usr_tenant_01",
-              applicationId: "app_98213",
-              amount: 14500,
-              paymentType: "RENT",
-              status: "COMPLETED",
-              stripePaymentIntentId: "pi_3NqLk98J12",
-              createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-              updatedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-            },
-            {
-              id: "pm_1PqJ8kL2v9s1",
-              userId: "usr_tenant_02",
-              applicationId: "app_98214",
-              amount: 25000,
-              paymentType: "DEPOSIT",
-              status: "COMPLETED",
-              stripePaymentIntentId: "pi_3NqLk98J13",
-              createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
-              updatedAt: new Date(Date.now() - 86400000 * 3).toISOString(),
-            },
-            {
-              id: "pm_1PqJ8kL2v9s2",
-              userId: "usr_tenant_03",
-              applicationId: "app_98215",
-              amount: 12000,
-              paymentType: "RENT",
-              status: "PENDING",
-              stripePaymentIntentId: "pi_3NqLk98J14",
-              createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
-              updatedAt: new Date(Date.now() - 86400000 * 4).toISOString(),
-            },
-            {
-              id: "pm_1PqJ8kL2v9s3",
-              userId: "usr_tenant_04",
-              applicationId: "app_98216",
-              amount: 8500,
-              paymentType: "UTILITY",
-              status: "COMPLETED",
-              stripePaymentIntentId: "pi_3NqLk98J15",
-              createdAt: new Date(Date.now() - 86400000 * 5).toISOString(),
-              updatedAt: new Date(Date.now() - 86400000 * 5).toISOString(),
-            },
-            {
-              id: "pm_1PqJ8kL2v9s4",
-              userId: "usr_tenant_05",
-              applicationId: "app_98217",
-              amount: 18000,
-              paymentType: "RENT",
-              status: "COMPLETED",
-              stripePaymentIntentId: "pi_3NqLk98J16",
-              createdAt: new Date(Date.now() - 86400000 * 6).toISOString(),
-              updatedAt: new Date(Date.now() - 86400000 * 6).toISOString(),
-            },
-          ]);
-        }
-      } catch {
-        toast.error("Unable to load transaction records.");
-      } finally {
-        setLoading(false);
-      }
-    }
-    void loadPayments();
-  }, [token]);
+  const payments = data?.items ?? [];
 
   const filtered = React.useMemo(() => {
     return payments.filter((item) => {
@@ -120,9 +34,7 @@ export default function AdminPaymentsPage() {
         !searchTerm.trim() ||
         item.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.paymentType.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.stripePaymentIntentId
-          ?.toLowerCase()
-          .includes(searchTerm.toLowerCase());
+        item.transactionId?.toLowerCase().includes(searchTerm.toLowerCase());
       return matchStatus && matchSearch;
     });
   }, [payments, statusFilter, searchTerm]);
@@ -139,10 +51,10 @@ export default function AdminPaymentsPage() {
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
             <CreditCard className="h-3.5 w-3.5" />
-            Stripe Ledger & Settlements
+            Stripe Ledger &amp; Settlements
           </div>
           <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-foreground">
-            Platform Transactions & Payouts
+            Platform Transactions &amp; Payouts
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Audit Stripe checkout charges, rental escrow deposits, and owner
@@ -166,6 +78,7 @@ export default function AdminPaymentsPage() {
           {["ALL", "COMPLETED", "PENDING", "FAILED"].map((st) => (
             <Button
               key={st}
+              type="button"
               size="sm"
               variant={statusFilter === st ? "default" : "outline"}
               onClick={() => {
@@ -180,14 +93,19 @@ export default function AdminPaymentsPage() {
         </div>
 
         <div className="relative w-full sm:w-64">
+          <label htmlFor="admin-payments-search" className="sr-only">
+            Search payments by ID, type, or transaction reference
+          </label>
           <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
+            id="admin-payments-search"
+            aria-label="Search payments by ID, type, or transaction reference"
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
               setPage(1);
             }}
-            placeholder="Search by Payment ID..."
+            placeholder="Search by Payment ID or Ref..."
             className="h-9 pl-9 text-xs rounded-xl"
           />
         </div>
@@ -206,7 +124,11 @@ export default function AdminPaymentsPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-4">
-          {loading ? (
+          {error ? (
+            <div className="py-12 text-center text-sm text-destructive">
+              Unable to load transaction records right now.
+            </div>
+          ) : loading ? (
             <div className="space-y-3">
               {[1, 2, 3, 4, 5].map((i) => (
                 <Skeleton key={i} className="h-14 w-full rounded-xl" />
@@ -222,7 +144,7 @@ export default function AdminPaymentsPage() {
               <table className="w-full min-w-[720px] text-left text-xs">
                 <thead className="border-b border-border/80 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   <tr>
-                    <th className="px-3 py-3">Transaction ID</th>
+                    <th className="px-3 py-3">Payment ID</th>
                     <th className="px-3 py-3">Charge Type</th>
                     <th className="px-3 py-3">Amount</th>
                     <th className="px-3 py-3">Gateway Reference</th>
@@ -237,7 +159,8 @@ export default function AdminPaymentsPage() {
                       className="hover:bg-muted/30 transition-colors"
                     >
                       <td className="px-3 py-3 font-mono font-medium text-foreground">
-                        {item.id}
+                        {item.id.slice(0, 14)}
+                        {item.id.length > 14 ? "..." : ""}
                       </td>
                       <td className="px-3 py-3">
                         <Badge
@@ -251,7 +174,7 @@ export default function AdminPaymentsPage() {
                         ৳{item.amount.toLocaleString()}
                       </td>
                       <td className="px-3 py-3 font-mono text-[10px] text-muted-foreground">
-                        {item.stripePaymentIntentId || "stripe_test_checkout"}
+                        {item.transactionId || "Pending reference"}
                       </td>
                       <td className="px-3 py-3 text-muted-foreground">
                         {new Date(item.createdAt).toLocaleDateString()}
@@ -272,7 +195,6 @@ export default function AdminPaymentsPage() {
             </div>
           )}
 
-          {/* Pagination Controls */}
           {totalPages > 1 && (
             <div className="mt-6 flex items-center justify-between border-t border-border/60 pt-4 text-xs text-muted-foreground">
               <span>
@@ -280,6 +202,7 @@ export default function AdminPaymentsPage() {
               </span>
               <div className="flex gap-2">
                 <Button
+                  type="button"
                   size="sm"
                   variant="outline"
                   disabled={page === 1}
@@ -289,6 +212,7 @@ export default function AdminPaymentsPage() {
                   Previous
                 </Button>
                 <Button
+                  type="button"
                   size="sm"
                   variant="outline"
                   disabled={page >= totalPages}

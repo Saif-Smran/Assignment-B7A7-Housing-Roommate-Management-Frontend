@@ -1,5 +1,4 @@
 import type { ApiResponse, PropertyDetails, Role } from "@/interfaces";
-import { getAuthToken } from "@/lib/auth";
 import { fetchApi } from "./client";
 
 export interface AdminDashboardStats {
@@ -35,6 +34,8 @@ export interface AdminDashboardStats {
   [key: string]: unknown;
 }
 
+export type AdminStats = AdminDashboardStats;
+
 export interface AdminUser {
   id: string;
   fullName: string;
@@ -61,11 +62,7 @@ export interface AdminPage<T> {
 export async function getAdminDashboardStats(
   token?: string,
 ): Promise<ApiResponse<AdminDashboardStats>> {
-  return fetchApi<AdminDashboardStats>(
-    "/admin/dashboard-stats",
-    {},
-    token || getAuthToken() || undefined,
-  );
+  return fetchApi<AdminDashboardStats>("/admin/dashboard-stats", {}, token);
 }
 
 export async function getAdminUsers(
@@ -84,7 +81,7 @@ export async function getAdminUsers(
   return fetchApi<AdminPage<AdminUser>>(
     `/admin/users?${query.toString()}`,
     {},
-    token || getAuthToken() || undefined,
+    token,
   );
 }
 
@@ -96,7 +93,7 @@ export async function updateAdminUserRole(
   return fetchApi<AdminUser>(
     `/admin/users/${userId}/role`,
     { method: "PATCH", body: JSON.stringify({ role }) },
-    token || getAuthToken() || undefined,
+    token,
   );
 }
 
@@ -115,7 +112,7 @@ export async function getAdminProperties(
   return fetchApi<AdminPage<PropertyDetails>>(
     `/admin/properties?${query.toString()}`,
     {},
-    token || getAuthToken() || undefined,
+    token,
   );
 }
 
@@ -126,6 +123,6 @@ export async function deleteAdminProperty(
   return fetchApi<null>(
     `/admin/properties/${propertyId}`,
     { method: "DELETE" },
-    token || getAuthToken() || undefined,
+    token,
   );
 }

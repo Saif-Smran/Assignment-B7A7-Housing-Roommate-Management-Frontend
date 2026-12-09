@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Geist, Geist_Mono, Outfit } from "next/font/google";
+import { DM_Sans, Geist_Mono, Outfit } from "next/font/google";
 import "./globals.css";
 import { AiAssistantWidget } from "@/components/shared/ai-assistant-widget";
 import { cn } from "@/lib/utils";
@@ -11,11 +11,6 @@ const outfitHeading = Outfit({
 });
 
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -54,7 +49,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn(
         "h-full",
         "antialiased",
-        geistSans.variable,
         geistMono.variable,
         "font-sans",
         dmSans.variable,

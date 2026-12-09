@@ -25,8 +25,8 @@ export const registerSchema = z
       .min(1, "Email is required")
       .email("Invalid email address format"),
     phone: z.string().trim().optional(),
-    role: z.enum(["TENANT", "OWNER", "ADMIN"]),
-    password: z.string().min(6, "Password must be at least 6 characters"),
+    role: z.enum(["TENANT", "OWNER"]),
+    password: z.string().min(8, "Password must be at least 8 characters"),
     confirmPassword: z.string().min(1, "Please confirm your password"),
     agreeTerms: z
       .boolean()

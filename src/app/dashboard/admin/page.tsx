@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  useAdminPaymentsQuery,
   useAdminPropertiesQuery,
   useAdminStatsQuery,
   useAdminUsersQuery,
@@ -59,11 +60,12 @@ export default function AdminOverviewPage() {
       page: 1,
       limit: 5,
     });
+  const { data: paymentsData } = useAdminPaymentsQuery({ limit: 100 });
 
   const recentUsers = usersData?.data ?? [];
   const recentProperties = propertiesData?.data ?? [];
+  const payments = paymentsData?.items ?? [];
 
-  // Computed metrics
   const totalRevenue = stats?.payments?.totalRevenue ?? 0;
   const totalUsers = stats?.users?.total ?? 0;
   const totalProperties = stats?.properties?.total ?? 0;
@@ -117,7 +119,6 @@ export default function AdminOverviewPage() {
 
       {/* Top 5 KPI Stats Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {/* 1. Revenue */}
         <Card className="border-border/60 shadow-sm relative overflow-hidden bg-card">
           <CardHeader className="flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -132,7 +133,7 @@ export default function AdminOverviewPage() {
               {statsLoading ? (
                 <span className="inline-block h-7 w-28 animate-pulse rounded bg-muted" />
               ) : (
-                `BDT ${totalRevenue.toLocaleString()}`
+                `৳${totalRevenue.toLocaleString()}`
               )}
             </p>
             <p className="text-[11px] text-muted-foreground flex items-center gap-1">
@@ -144,7 +145,6 @@ export default function AdminOverviewPage() {
           </CardContent>
         </Card>
 
-        {/* 2. Total Users */}
         <Card className="border-border/60 shadow-sm bg-card">
           <CardHeader className="flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -169,7 +169,6 @@ export default function AdminOverviewPage() {
           </CardContent>
         </Card>
 
-        {/* 3. Properties */}
         <Card className="border-border/60 shadow-sm bg-card">
           <CardHeader className="flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -188,7 +187,7 @@ export default function AdminOverviewPage() {
               )}
             </p>
             <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-              <span className="font-semibold text-blue-600">
+              <span className="font-semibold text-blue-600 dark:text-blue-400">
                 {stats?.properties?.active ?? 0} Active
               </span>{" "}
               · {stats?.properties?.inactive ?? 0} Inactive
@@ -196,7 +195,6 @@ export default function AdminOverviewPage() {
           </CardContent>
         </Card>
 
-        {/* 4. Total Rooms */}
         <Card className="border-border/60 shadow-sm bg-card">
           <CardHeader className="flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -220,7 +218,6 @@ export default function AdminOverviewPage() {
           </CardContent>
         </Card>
 
-        {/* 5. Applications */}
         <Card className="border-border/60 shadow-sm bg-card sm:col-span-2 lg:col-span-1">
           <CardHeader className="flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -245,23 +242,31 @@ export default function AdminOverviewPage() {
         </Card>
       </div>
 
+      {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card className="border-border/60 shadow-sm bg-card">
           <CardHeader>
             <CardTitle className="text-sm">
-              Revenue and transaction trend
+              Revenue breakdown by payment type
             </CardTitle>
           </CardHeader>
           <CardContent>
             <AdminRevenueBarChart
               totalRevenue={totalRevenue}
               completedTransactions={stats?.payments?.completedCount ?? 0}
+              payments={payments}
             />
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
+        <Card className="border-border/60 shadow-sm bg-card">
+          <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="text-sm">User role distribution</CardTitle>
+            <Link
+              href="/dashboard/admin/users"
+              className="text-xs font-medium text-indigo-600 hover:underline inline-flex items-center gap-1"
+            >
+              Manage <ArrowRight className="h-3 w-3" />
+            </Link>
           </CardHeader>
           <CardContent>
             <AdminUserRoleDonutChart
@@ -274,127 +279,12 @@ export default function AdminOverviewPage() {
       </div>
 
       {/* Operational Breakdown Cards */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* User Distribution Card */}
-        <Card className="border-border/60 shadow-sm bg-card">
-          <CardHeader className="flex-row items-center justify-between pb-3">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Users className="h-4 w-4 text-indigo-600" />
-              User Role Distribution
-            </CardTitle>
-            <Link
-              href="/dashboard/admin/users"
-              className="text-xs font-medium text-indigo-600 hover:underline inline-flex items-center gap-1"
-            >
-              Manage <ArrowRight className="h-3 w-3" />
-            </Link>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-3">
-              {/* Tenants */}
-              <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-muted-foreground font-medium">
-                    Tenants
-                  </span>
-                  <span className="font-semibold text-foreground">
-                    {stats?.users?.tenants ?? 0} (
-                    {totalUsers > 0
-                      ? Math.round(
-                          ((stats?.users?.tenants ?? 0) / totalUsers) * 100,
-                        )
-                      : 0}
-                    %)
-                  </span>
-                </div>
-                <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full bg-indigo-600 rounded-full"
-                    style={{
-                      width: `${
-                        totalUsers > 0
-                          ? ((stats?.users?.tenants ?? 0) / totalUsers) * 100
-                          : 0
-                      }%`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Owners */}
-              <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-muted-foreground font-medium">
-                    Property Owners
-                  </span>
-                  <span className="font-semibold text-foreground">
-                    {stats?.users?.owners ?? 0} (
-                    {totalUsers > 0
-                      ? Math.round(
-                          ((stats?.users?.owners ?? 0) / totalUsers) * 100,
-                        )
-                      : 0}
-                    %)
-                  </span>
-                </div>
-                <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full bg-purple-600 rounded-full"
-                    style={{
-                      width: `${
-                        totalUsers > 0
-                          ? ((stats?.users?.owners ?? 0) / totalUsers) * 100
-                          : 0
-                      }%`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Admins */}
-              <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-muted-foreground font-medium">
-                    Administrators
-                  </span>
-                  <span className="font-semibold text-foreground">
-                    {stats?.users?.admins ?? 0} (
-                    {totalUsers > 0
-                      ? Math.round(
-                          ((stats?.users?.admins ?? 0) / totalUsers) * 100,
-                        )
-                      : 0}
-                    %)
-                  </span>
-                </div>
-                <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full bg-rose-600 rounded-full"
-                    style={{
-                      width: `${
-                        totalUsers > 0
-                          ? ((stats?.users?.admins ?? 0) / totalUsers) * 100
-                          : 0
-                      }%`,
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground">
-              <span>Total platform accounts</span>
-              <strong className="text-foreground">{totalUsers}</strong>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Room Occupancy & Capacity */}
+      <div className="grid gap-6 lg:grid-cols-2">
         <Card className="border-border/60 shadow-sm bg-card">
           <CardHeader className="flex-row items-center justify-between pb-3">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <DoorOpen className="h-4 w-4 text-amber-600" />
-              Room Occupancy & Utilization
+              Room Occupancy &amp; Utilization
             </CardTitle>
             <Badge variant="outline" className="text-[10px]">
               {occupancyRate}% Occupied
@@ -419,13 +309,13 @@ export default function AdminOverviewPage() {
             <div className="grid grid-cols-2 gap-3 pt-2">
               <div className="rounded-xl border border-border/60 bg-muted/20 p-3 text-center">
                 <p className="text-xs text-muted-foreground">Available Rooms</p>
-                <p className="mt-1 text-xl font-bold text-emerald-600">
+                <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400">
                   {availableRooms}
                 </p>
               </div>
               <div className="rounded-xl border border-border/60 bg-muted/20 p-3 text-center">
                 <p className="text-xs text-muted-foreground">Occupied Rooms</p>
-                <p className="mt-1 text-xl font-bold text-amber-600">
+                <p className="mt-1 text-xl font-bold text-amber-600 dark:text-amber-400">
                   {occupiedRooms}
                 </p>
               </div>
@@ -440,18 +330,14 @@ export default function AdminOverviewPage() {
           </CardContent>
         </Card>
 
-        {/* Transactions & Revenue Health */}
         <Card className="border-border/60 shadow-sm bg-card">
           <CardHeader className="flex-row items-center justify-between pb-3">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-emerald-600" />
-              Transactions & Revenue Health
+              Transactions &amp; Revenue Health
             </CardTitle>
-            <Badge
-              variant="outline"
-              className="text-[10px] bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-            >
-              Live Gateway
+            <Badge variant="success" className="text-[10px]">
+              Stripe Connected
             </Badge>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -489,8 +375,8 @@ export default function AdminOverviewPage() {
               <span className="text-muted-foreground">
                 Total platform volume
               </span>
-              <span className="font-bold text-emerald-600">
-                BDT {totalRevenue.toLocaleString()}
+              <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                ৳{totalRevenue.toLocaleString()}
               </span>
             </div>
           </CardContent>
@@ -499,7 +385,6 @@ export default function AdminOverviewPage() {
 
       {/* Recent Users & Properties Data Tables */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Recent Registered Users */}
         <Card className="border-border/60 shadow-sm bg-card">
           <CardHeader className="flex-row items-center justify-between">
             <div>
@@ -552,7 +437,6 @@ export default function AdminOverviewPage() {
           </CardContent>
         </Card>
 
-        {/* Recent Listed Properties */}
         <Card className="border-border/60 shadow-sm bg-card">
           <CardHeader className="flex-row items-center justify-between">
             <div>
@@ -594,12 +478,8 @@ export default function AdminOverviewPage() {
                       </p>
                     </div>
                     <Badge
-                      variant={property.isActive ? "default" : "secondary"}
-                      className={`text-[10px] shrink-0 ${
-                        property.isActive
-                          ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
-                          : ""
-                      }`}
+                      variant={property.isActive ? "success" : "secondary"}
+                      className="text-[10px] shrink-0"
                     >
                       {property.isActive ? "Active" : "Inactive"}
                     </Badge>

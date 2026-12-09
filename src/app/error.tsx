@@ -25,16 +25,17 @@ export default function RootError({
         Something went wrong
       </h1>
       <p className="mt-2 max-w-md text-sm text-muted-foreground">
-        An unexpected error occurred while loading this page. Our team has been
-        notified.
+        An unexpected issue occurred while loading this page. Please try
+        refreshing or return to the homepage.
       </p>
-      {error.message && (
-        <pre className="mt-4 max-w-lg rounded-xl border border-border bg-muted/50 p-3 text-left font-mono text-xs text-muted-foreground overflow-x-auto">
-          {error.message}
-        </pre>
+      {error.digest && (
+        <p className="mt-3 font-mono text-xs text-muted-foreground">
+          Reference: {error.digest}
+        </p>
       )}
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Button
+          type="button"
           onClick={() => reset()}
           className="gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white"
         >

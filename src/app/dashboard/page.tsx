@@ -2,16 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import type { User } from "@/interfaces";
-import { getDashboardPath, getStoredUser } from "@/lib/auth";
+import { getDashboardPath } from "@/lib/auth";
+import { useAuth } from "@/providers/auth.provider";
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { isAuthenticated, isLoading, role } = useAuth();
 
   useEffect(() => {
-    const user = getStoredUser<Partial<User>>();
-    router.replace(getDashboardPath(user?.role));
-  }, [router]);
+    if (isLoading) return;
+    if (!isAuthenticated) {
+      router.replace("/login");
+      return;
+    }
+    router.replace(getDashboardPath(role));
+  }, [isAuthenticated, isLoading, role, router]);
 
   return (
     <div className="p-8 text-sm text-muted-foreground">

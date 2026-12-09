@@ -3,6 +3,7 @@
 import { CalendarClock, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
+import { getProperties } from "@/api/properties.api";
 import {
   getViewingRequests,
   updateViewingRequestStatus,
@@ -17,21 +18,34 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ViewingRequest } from "@/interfaces";
-import { getAuthToken } from "@/lib/auth";
 
 export default function TenantViewingsPage() {
   const [viewings, setViewings] = useState<ViewingRequest[]>([]);
+  const [propertyTitles, setPropertyTitles] = useState<Record<string, string>>(
+    {},
+  );
   const [loading, setLoading] = useState(true);
-  const token = getAuthToken() || undefined;
+
   useEffect(() => {
-    getViewingRequests(token)
-      .then((response) => {
-        if (response.success) setViewings(response.data?.items ?? []);
+    Promise.all([getViewingRequests(), getProperties({ limit: 100 })])
+      .then(([viewingsRes, propsRes]) => {
+        if (viewingsRes.success) setViewings(viewingsRes.data?.items ?? []);
         else
-          toast.error(response.message || "Unable to load viewing requests.");
+          toast.error(
+            viewingsRes.message || "Unable to load viewing requests.",
+          );
+
+        if (propsRes.success && propsRes.data?.items) {
+          setPropertyTitles(
+            Object.fromEntries(
+              propsRes.data.items.map((prop) => [prop.id, prop.title]),
+            ),
+          );
+        }
       })
       .finally(() => setLoading(false));
-  }, [token]);
+  }, []);
+
   const upcoming = useMemo(
     () =>
       [...viewings].sort((left, right) =>
@@ -39,12 +53,9 @@ export default function TenantViewingsPage() {
       ),
     [viewings],
   );
+
   async function cancel(viewing: ViewingRequest) {
-    const response = await updateViewingRequestStatus(
-      viewing.id,
-      "CANCELLED",
-      token,
-    );
+    const response = await updateViewingRequestStatus(viewing.id, "CANCELLED");
     if (!response.success)
       toast.error(response.message || "Unable to cancel viewing.");
     else {
@@ -56,6 +67,7 @@ export default function TenantViewingsPage() {
       toast.success("Viewing cancelled.");
     }
   }
+
   return (
     <section className={tenantSectionClass}>
       <TenantPageHeader
@@ -75,10 +87,11 @@ export default function TenantViewingsPage() {
                   <CalendarClock className="mt-1 h-5 w-5 text-indigo-600" />
                   <div>
                     <p className="font-medium">
-                      {new Date(viewing.scheduledAt).toLocaleString()}
+                      {propertyTitles[viewing.propertyId] ||
+                        "Property Viewing Request"}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Property: {viewing.propertyId}
+                      {new Date(viewing.scheduledAt).toLocaleString()}
                     </p>
                     {viewing.notes && (
                       <p className="mt-1 text-sm">{viewing.notes}</p>
@@ -91,6 +104,7 @@ export default function TenantViewingsPage() {
                   </Badge>
                   {["PENDING", "CONFIRMED"].includes(viewing.status) && (
                     <Button
+                      type="button"
                       variant="destructive"
                       size="sm"
                       onClick={() => void cancel(viewing)}

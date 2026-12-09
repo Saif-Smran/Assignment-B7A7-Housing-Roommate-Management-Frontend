@@ -8,7 +8,6 @@ import {
   MapPin,
   ShieldCheck,
   Sparkles,
-  Star,
   Users,
   Wifi,
   Zap,
@@ -16,94 +15,172 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import * as React from "react";
+import type { PropertyDetails } from "@/interfaces";
 
-const ROOM_SHOWCASES = [
+interface ShowcaseItem {
+  id: string;
+  href: string;
+  tabLabel: string;
+  title: string;
+  neighborhood: string;
+  rent: string;
+  period: string;
+  image: string;
+  amenities: string[];
+  availabilityLabel: string;
+  isAvailable: boolean;
+  roomsSummary: string;
+  matchHint: string;
+  ownerName: string;
+  ownerBadge: string;
+}
+
+const FALLBACK_IMAGES = [
+  "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=85",
+  "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=85",
+  "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=85",
+];
+
+const FALLBACK_SHOWCASES: ShowcaseItem[] = [
   {
     id: "suite-1",
-    tabLabel: "Master Bedroom",
-    title: "Luxury Master Suite & Private Balcony",
-    neighborhood: "Dhanmondi 9/A, Dhaka",
+    href: "/properties",
+    tabLabel: "Apartment",
+    title: "Master Suite & Private Balcony",
+    neighborhood: "Dhanmondi, Dhaka",
     rent: "৳14,500",
     period: "/month",
-    deposit: "1 Month Deposit",
-    image:
-      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=85",
+    image: FALLBACK_IMAGES[0],
     amenities: ["Attached Bath", "AC Ready", "Balcony View", "High-speed WiFi"],
-    matchRate: "98% Match",
-    matchDesc: "Quiet Hours · Non-Smoker · Clean",
-    roommatesCount: "2 Roommates",
-    rating: "4.9",
-    reviewsCount: 38,
+    availabilityLabel: "Verified Available",
+    isAvailable: true,
+    roomsSummary: "2 Rooms",
+    matchHint: "Take quiz to see Match %",
     ownerName: "Dr. Kabir H.",
-    ownerBadge: "Verified Superhost",
+    ownerBadge: "Verified Host",
   },
   {
     id: "studio-2",
-    tabLabel: "Studio Flat",
+    href: "/properties",
+    tabLabel: "Studio",
     title: "Minimalist Modern Studio Suite",
-    neighborhood: "Gulshan-1 (Near Avenue), Dhaka",
+    neighborhood: "Gulshan-1, Dhaka",
     rent: "৳22,000",
     period: "/month",
-    deposit: "2 Month Deposit",
-    image:
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=85",
+    image: FALLBACK_IMAGES[1],
     amenities: [
       "Private Kitchen",
-      "Gym Access",
       "24/7 Security",
       "Generator Backup",
+      "High-speed WiFi",
     ],
-    matchRate: "95% Match",
-    matchDesc: "Working Professional · Flexible",
-    roommatesCount: "Single Occupancy",
-    rating: "5.0",
-    reviewsCount: 42,
+    availabilityLabel: "Verified Available",
+    isAvailable: true,
+    roomsSummary: "1 Studio Unit",
+    matchHint: "Single Occupancy Ready",
     ownerName: "Nafisa Rahman",
     ownerBadge: "Identity Verified",
   },
   {
     id: "shared-3",
+    href: "/properties",
     tabLabel: "Shared Flat",
     title: "Spacious Room in 3-Bed Apartment",
-    neighborhood: "Sector 11 (Beside Metro), Uttara",
+    neighborhood: "Uttara, Dhaka",
     rent: "৳9,800",
     period: "/month",
-    deposit: "1 Month Deposit",
-    image:
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=85",
-    amenities: ["Shared Hall", "Metro 2-min", "Maid Service", "Rooftop Garden"],
-    matchRate: "99% Match",
-    matchDesc: "Student Friendly · Early Riser",
-    roommatesCount: "1 Roommate Seeking",
-    rating: "4.8",
-    reviewsCount: 29,
+    image: FALLBACK_IMAGES[2],
+    amenities: ["Shared Hall", "Metro Access", "Maid Service", "WiFi Included"],
+    availabilityLabel: "Verified Available",
+    isAvailable: true,
+    roomsSummary: "3 Rooms",
+    matchHint: "Roommate Friendly",
     ownerName: "Engr. Rafiqul",
     ownerBadge: "Verified Landlord",
   },
 ];
 
-export function HomeHeroShowcase() {
+function mapPropertyToShowcase(
+  property: PropertyDetails,
+  index: number,
+): ShowcaseItem {
+  const availableRooms =
+    property.rooms?.filter((room) => room.isAvailable) ?? [];
+  const candidateRooms =
+    availableRooms.length > 0 ? availableRooms : (property.rooms ?? []);
+  const rents = candidateRooms
+    .map((room) => room.rentAmount)
+    .filter((amount) => typeof amount === "number" && amount > 0);
+  const minRent = rents.length > 0 ? Math.min(...rents) : null;
+  const primaryImage =
+    property.images?.find((img) => img.isPrimary)?.url ||
+    property.images?.[0]?.url ||
+    FALLBACK_IMAGES[index % FALLBACK_IMAGES.length];
+
+  const totalRooms = property.rooms?.length ?? 0;
+
+  return {
+    id: property.id,
+    href: `/properties/${property.id}`,
+    tabLabel: property.propertyType || `Listing ${index + 1}`,
+    title: property.title,
+    neighborhood: `${property.address}, ${property.city}`,
+    rent: minRent ? `৳${minRent.toLocaleString()}` : "Contact Host",
+    period: minRent ? "/month" : "",
+    image: primaryImage,
+    amenities:
+      property.amenities && property.amenities.length > 0
+        ? property.amenities.slice(0, 4)
+        : ["Verified Listing", "Direct Booking", "Fair Utilities"],
+    availabilityLabel:
+      availableRooms.length > 0
+        ? `${availableRooms.length} Available`
+        : "View Units",
+    isAvailable: availableRooms.length > 0,
+    roomsSummary:
+      totalRooms > 0
+        ? `${totalRooms} ${totalRooms === 1 ? "Unit" : "Units"}`
+        : property.propertyType,
+    matchHint: "Instant Viewing & Application",
+    ownerName: property.owner?.fullName || "Verified Owner",
+    ownerBadge: "Verified Owner",
+  };
+}
+
+export function HomeHeroShowcase({
+  properties,
+}: {
+  properties?: PropertyDetails[];
+}) {
+  const items = React.useMemo(() => {
+    if (properties && properties.length > 0) {
+      return properties.slice(0, 3).map(mapPropertyToShowcase);
+    }
+    return FALLBACK_SHOWCASES;
+  }, [properties]);
+
   const [activeTab, setActiveTab] = React.useState(0);
-  const current = ROOM_SHOWCASES[activeTab];
+  const safeIndex = activeTab < items.length ? activeTab : 0;
+  const current = items[safeIndex];
 
   return (
-    <div className="relative w-full max-w-lg lg:max-w-none flex items-center justify-center select-none py-4">
+    <div className="relative w-full max-w-lg lg:max-w-none flex items-center justify-center py-4">
       {/* Dynamic Ambient Background Glows */}
       <div className="absolute -top-12 -left-8 h-72 w-72 rounded-full bg-gradient-to-tr from-indigo-500/25 to-purple-500/20 blur-3xl animate-pulse pointer-events-none" />
       <div className="absolute -bottom-10 -right-8 h-80 w-80 rounded-full bg-gradient-to-bl from-pink-500/20 to-indigo-600/25 blur-3xl animate-pulse pointer-events-none" />
 
       {/* Main Glassmorphic Showcase Container */}
-      <div className="relative z-10 w-full max-w-[440px] sm:max-w-[470px] rounded-3xl border border-white/20 dark:border-white/10 bg-card/90 dark:bg-card/80 p-3.5 sm:p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300">
+      <div className="relative z-10 w-full max-w-[440px] sm:max-w-[470px] rounded-3xl border border-border/60 bg-card/90 p-3.5 sm:p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300">
         {/* Top Interactive Filter Tabs */}
         <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-muted/60 mb-3 border border-border/40">
-          {ROOM_SHOWCASES.map((item, idx) => (
+          {items.map((item, idx) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setActiveTab(idx)}
-              className={`flex-1 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                activeTab === idx
-                  ? "bg-background text-foreground shadow-sm scale-[1.02]"
+              className={`flex-1 truncate py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                safeIndex === idx
+                  ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -122,41 +199,40 @@ export function HomeHeroShowcase() {
             sizes="(max-width: 768px) 100vw, 450px"
             priority
           />
-          {/* Subtle Dark Gradient Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10" />
 
-          {/* Top Floating Tag: Rent & Stripe */}
+          {/* Top Floating Tag: Rent */}
           <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
-            <div className="rounded-xl bg-background/90 dark:bg-card/90 backdrop-blur-md px-3 py-1.5 border border-white/20 shadow-lg text-right">
+            <div className="rounded-xl bg-background/95 backdrop-blur-md px-3 py-1.5 border border-border/40 shadow-lg text-right">
               <span className="font-heading font-extrabold text-sm text-foreground">
                 {current.rent}
               </span>
-              <span className="text-[10px] text-muted-foreground font-medium">
-                {current.period}
-              </span>
+              {current.period && (
+                <span className="text-[10px] text-muted-foreground font-medium">
+                  {current.period}
+                </span>
+              )}
             </div>
           </div>
 
           {/* Top Left Tag: Live Availability */}
           <div className="absolute top-3 left-3 z-10">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/90 text-white backdrop-blur-md px-2.5 py-1 text-[10px] font-bold shadow-md">
-              <span className="h-1.5 w-1.5 rounded-full bg-white animate-ping" />
-              Verified Available
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600/95 text-white backdrop-blur-md px-2.5 py-1 text-[10px] font-bold shadow-md">
+              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+              {current.availabilityLabel}
             </span>
           </div>
 
           {/* Bottom Overlay Info on Media */}
           <div className="absolute bottom-3 left-3 right-3 z-10 text-white space-y-1">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-white/90 flex items-center gap-1">
-                <MapPin className="h-3 w-3 text-indigo-400" />
-                {current.neighborhood}
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-white/90 flex items-center gap-1 truncate">
+                <MapPin className="h-3 w-3 text-indigo-400 shrink-0" />
+                <span className="truncate">{current.neighborhood}</span>
               </p>
-              <div className="flex items-center gap-1 text-[11px] font-bold bg-white/15 backdrop-blur-md px-2 py-0.5 rounded-lg">
-                <Star className="h-3 w-3 text-amber-400 fill-amber-400" />
-                <span>{current.rating}</span>
-                <span className="text-white/70">({current.reviewsCount})</span>
-              </div>
+              <span className="shrink-0 text-[11px] font-semibold bg-white/15 backdrop-blur-md px-2 py-0.5 rounded-lg">
+                {current.roomsSummary}
+              </span>
             </div>
             <h3 className="font-heading font-bold text-sm sm:text-base text-white tracking-tight line-clamp-1">
               {current.title}
@@ -192,24 +268,24 @@ export function HomeHeroShowcase() {
 
           {/* Footer Action Bar */}
           <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
-            <div className="flex items-center gap-2">
-              <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 text-white font-bold text-[10px] flex items-center justify-center shadow-sm">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="h-7 w-7 shrink-0 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 text-white font-bold text-[10px] flex items-center justify-center shadow-sm">
                 {current.ownerName.charAt(0)}
               </div>
-              <div className="text-left">
-                <p className="font-semibold text-foreground text-[11px] leading-tight">
+              <div className="text-left min-w-0">
+                <p className="font-semibold text-foreground text-[11px] leading-tight truncate">
                   {current.ownerName}
                 </p>
                 <p className="text-[9px] text-muted-foreground flex items-center gap-0.5">
-                  <ShieldCheck className="h-2.5 w-2.5 text-emerald-500" />
+                  <ShieldCheck className="h-2.5 w-2.5 text-emerald-500 shrink-0" />
                   {current.ownerBadge}
                 </p>
               </div>
             </div>
 
             <Link
-              href="/properties"
-              className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[11px] px-3 py-1.5 shadow-md shadow-indigo-600/20 transition-all hover:gap-1.5 active:scale-95"
+              href={current.href}
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[11px] px-3 py-1.5 shadow-md shadow-indigo-600/20 transition-all hover:gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
               <span>Explore Room</span>
               <ChevronRight className="h-3 w-3" />
@@ -217,8 +293,8 @@ export function HomeHeroShowcase() {
           </div>
         </div>
 
-        {/* Floating Animated Widget 1: Verified Landlord (Top-Left, Floating Animation) */}
-        <div className="absolute -top-4 -left-3 sm:-left-6 z-20 rounded-2xl border border-border/80 bg-background/95 dark:bg-card/95 p-2.5 shadow-xl backdrop-blur-xl animate-float-slow hover:scale-105 transition-transform pointer-events-auto">
+        {/* Floating Widget 1: Verified Landlord */}
+        <div className="hidden sm:block absolute -top-4 -left-4 z-20 rounded-2xl border border-border/80 bg-background/95 p-2.5 shadow-xl backdrop-blur-xl">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
               <ShieldCheck className="h-4.5 w-4.5" />
@@ -226,19 +302,19 @@ export function HomeHeroShowcase() {
             <div className="text-left">
               <div className="flex items-center gap-1">
                 <span className="text-[11px] font-bold text-foreground">
-                  NID Verified Owner
+                  Verified Owner
                 </span>
-                <CheckCircle2 className="h-3 w-3 text-emerald-500 fill-emerald-500 text-white" />
+                <CheckCircle2 className="h-3 w-3 text-emerald-500" />
               </div>
               <p className="text-[9px] text-muted-foreground">
-                100% Scam-Free Guarantee
+                Direct Lease · Zero Broker Fee
               </p>
             </div>
           </div>
         </div>
 
-        {/* Floating Animated Widget 2: Roommate Compatibility (Bottom-Right, Reverse Floating Animation) */}
-        <div className="absolute -bottom-4 -right-3 sm:-right-6 z-20 rounded-2xl border border-border/80 bg-background/95 dark:bg-card/95 p-2.5 shadow-xl backdrop-blur-xl animate-float-reverse hover:scale-105 transition-transform pointer-events-auto">
+        {/* Floating Widget 2: Roommate Match */}
+        <div className="hidden sm:block absolute -bottom-4 -right-4 z-20 rounded-2xl border border-border/80 bg-background/95 p-2.5 shadow-xl backdrop-blur-xl">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400">
               <Users className="h-4.5 w-4.5" />
@@ -246,12 +322,12 @@ export function HomeHeroShowcase() {
             <div className="text-left">
               <div className="flex items-center gap-1">
                 <span className="text-[11px] font-bold text-foreground">
-                  {current.matchRate}
+                  Roommate Match
                 </span>
-                <Sparkles className="h-3 w-3 text-amber-500 fill-amber-500" />
+                <Sparkles className="h-3 w-3 text-amber-500" />
               </div>
               <p className="text-[9px] text-muted-foreground max-w-[140px] truncate">
-                {current.matchDesc}
+                {current.matchHint}
               </p>
             </div>
           </div>

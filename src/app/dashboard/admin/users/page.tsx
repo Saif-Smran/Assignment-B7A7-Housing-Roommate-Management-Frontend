@@ -6,12 +6,23 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import { updateAdminUserRole } from "@/api/admin.api";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminUsersQuery } from "@/hooks/useQueries";
 import type { Role } from "@/interfaces";
 
 const roles: Role[] = ["TENANT", "OWNER", "ADMIN"];
+
+function formatJoinedDate(value: string) {
+  try {
+    return new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(
+      new Date(value),
+    );
+  } catch {
+    return value;
+  }
+}
 
 export default function AdminUsersPage() {
   const queryClient = useQueryClient();
@@ -40,7 +51,7 @@ export default function AdminUsersPage() {
           toast.error(response.message || "Unable to update role.");
           return;
         }
-        queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+        void queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
         toast.success("User role updated.");
       })
       .catch(() => toast.error("Unable to update role."))
@@ -51,7 +62,7 @@ export default function AdminUsersPage() {
     <section className="mx-auto max-w-7xl space-y-6 px-4 pb-10 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
             Admin workspace
           </p>
           <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight">
@@ -61,9 +72,14 @@ export default function AdminUsersPage() {
             Review accounts and manage access roles.
           </p>
         </div>
-        <label className="flex items-center gap-2 text-sm font-medium">
+        <label
+          htmlFor="admin-users-role-filter"
+          className="flex items-center gap-2 text-sm font-medium"
+        >
           Role
           <select
+            id="admin-users-role-filter"
+            aria-label="Filter users by role"
             value={roleFilter}
             onChange={(event) =>
               changeRoleFilter(event.target.value as Role | "")
@@ -147,7 +163,7 @@ export default function AdminUsersPage() {
                         <td className="px-3 py-4">
                           <p className="font-semibold">{user.fullName}</p>
                           <p className="text-xs text-muted-foreground">
-                            {user.id}
+                            Joined {formatJoinedDate(user.createdAt)}
                           </p>
                         </td>
                         <td className="px-3 py-4">
@@ -157,11 +173,22 @@ export default function AdminUsersPage() {
                           </p>
                         </td>
                         <td className="px-3 py-4">
-                          <Badge variant="secondary">{user.role}</Badge>
+                          <Badge
+                            variant={
+                              user.role === "ADMIN"
+                                ? "destructive"
+                                : user.role === "OWNER"
+                                  ? "default"
+                                  : "secondary"
+                            }
+                          >
+                            {user.role}
+                          </Badge>
                         </td>
                         <td className="px-3 py-4">
                           <div className="flex items-center gap-2">
                             <select
+                              aria-label={`Change role for ${user.fullName}`}
                               value={user.role}
                               disabled={savingId === user.id}
                               onChange={(event) =>
@@ -190,22 +217,26 @@ export default function AdminUsersPage() {
                   Page {page} of {totalPages}
                 </span>
                 <div className="flex gap-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     disabled={page === 1}
                     onClick={() => setPage((current) => current - 1)}
-                    className="rounded-lg border border-border px-3 py-1.5 disabled:opacity-40"
+                    className="rounded-lg text-xs"
                   >
                     Previous
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     disabled={page >= totalPages}
                     onClick={() => setPage((current) => current + 1)}
-                    className="rounded-lg border border-border px-3 py-1.5 disabled:opacity-40"
+                    className="rounded-lg text-xs"
                   >
                     Next
-                  </button>
+                  </Button>
                 </div>
               </div>
             </>

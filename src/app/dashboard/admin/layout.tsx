@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard | UrbanMatch",
+  title: "Admin Dashboard",
   description: "Manage UrbanMatch users, properties, and platform operations.",
 };
 

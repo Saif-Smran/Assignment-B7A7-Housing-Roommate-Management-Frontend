@@ -1,16 +1,6 @@
 "use client";
 
-import {
-  Bell,
-  CheckCircle2,
-  CreditCard,
-  Lock,
-  Save,
-  Server,
-  Settings,
-  ShieldAlert,
-  ShieldCheck,
-} from "lucide-react";
+import { CreditCard, Info, Settings, ShieldCheck } from "lucide-react";
 import * as React from "react";
 import { toast } from "react-toastify";
 import { Badge } from "@/components/ui/badge";
@@ -18,22 +8,49 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
+const STORAGE_KEY = "um_admin_workspace_prefs";
+
+interface AdminPrefs {
+  platformCommission: string;
+  securityDepositMonths: string;
+  requireOwnerVerification: boolean;
+  emailNotifications: boolean;
+  autoApproveListings: boolean;
+}
+
+const DEFAULT_PREFS: AdminPrefs = {
+  platformCommission: "0",
+  securityDepositMonths: "1",
+  requireOwnerVerification: true,
+  emailNotifications: true,
+  autoApproveListings: false,
+};
+
 export default function AdminSettingsPage() {
-  const [saving, setSaving] = React.useState(false);
-  const [platformCommission, setPlatformCommission] = React.useState("5");
-  const [securityDepositMonths, setSecurityDepositMonths] = React.useState("1");
-  const [requireOwnerVerification, setRequireOwnerVerification] =
-    React.useState(true);
-  const [emailNotifications, setEmailNotifications] = React.useState(true);
-  const [autoApproveListings, setAutoApproveListings] = React.useState(false);
+  const [prefs, setPrefs] = React.useState<AdminPrefs>(DEFAULT_PREFS);
+
+  React.useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        setPrefs({
+          ...DEFAULT_PREFS,
+          ...(JSON.parse(raw) as Partial<AdminPrefs>),
+        });
+      }
+    } catch {
+      // Fallback to defaults if storage unavailable
+    }
+  }, []);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
-    setTimeout(() => {
-      setSaving(false);
-      toast.success("Platform settings saved and synced.");
-    }, 600);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+      toast.success("Admin workspace preferences saved locally.");
+    } catch {
+      toast.error("Unable to save workspace preferences.");
+    }
   };
 
   return (
@@ -44,57 +61,82 @@ export default function AdminSettingsPage() {
           Configuration Center
         </div>
         <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-foreground">
-          Platform Governance & System Settings
+          Platform Status &amp; Moderation Preferences
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Manage rental platform commissions, security deposit thresholds,
-          Stripe gateways, and automated moderation rules.
+          Inspect live platform integration status and configure local moderator
+          workspace defaults.
         </p>
       </div>
 
+      <div className="flex items-start gap-2.5 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 p-3.5 text-xs text-muted-foreground">
+        <Info className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+        <span>
+          Core payment gateway and authentication rules are enforced via server
+          environment variables. Changes below are saved as local moderator
+          workspace preferences in this browser.
+        </span>
+      </div>
+
       <form onSubmit={handleSave} className="space-y-6">
-        {/* Payment & Commission Settings */}
         <Card className="border-border/60 shadow-sm">
           <CardHeader>
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <CreditCard className="h-4 w-4 text-emerald-600" />
-              Financial & Stripe Settings
+              Financial &amp; Gateway Status
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">
-                  Platform Commission Rate (%)
+                <label
+                  htmlFor="admin-commission-rate"
+                  className="text-xs font-semibold text-foreground"
+                >
+                  Tenant Booking Fee (%)
                 </label>
                 <Input
+                  id="admin-commission-rate"
                   type="number"
                   min="0"
                   max="30"
-                  value={platformCommission}
-                  onChange={(e) => setPlatformCommission(e.target.value)}
+                  value={prefs.platformCommission}
+                  onChange={(e) =>
+                    setPrefs((prev) => ({
+                      ...prev,
+                      platformCommission: e.target.value,
+                    }))
+                  }
                   className="rounded-xl text-xs"
                 />
                 <span className="text-[10px] text-muted-foreground">
-                  Applied to monthly rental payments upon successful Stripe
-                  settlement.
+                  Display guideline for direct landlord-to-tenant leases.
                 </span>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">
-                  Default Security Deposit (Months)
+                <label
+                  htmlFor="admin-deposit-months"
+                  className="text-xs font-semibold text-foreground"
+                >
+                  Recommended Security Deposit (Months)
                 </label>
                 <Input
+                  id="admin-deposit-months"
                   type="number"
                   min="1"
                   max="6"
-                  value={securityDepositMonths}
-                  onChange={(e) => setSecurityDepositMonths(e.target.value)}
+                  value={prefs.securityDepositMonths}
+                  onChange={(e) =>
+                    setPrefs((prev) => ({
+                      ...prev,
+                      securityDepositMonths: e.target.value,
+                    }))
+                  }
                   className="rounded-xl text-xs"
                 />
                 <span className="text-[10px] text-muted-foreground">
-                  Recommended landlord escrow deposit requirement.
+                  Standard deposit guidance shown to new property owners.
                 </span>
               </div>
             </div>
@@ -102,78 +144,105 @@ export default function AdminSettingsPage() {
             <div className="rounded-xl border border-border/60 bg-muted/20 p-3.5 flex items-center justify-between">
               <div className="space-y-0.5">
                 <span className="text-xs font-semibold text-foreground block">
-                  Stripe Live Gateway Connection
+                  Stripe Checkout &amp; BFF Session Proxy
                 </span>
                 <span className="text-[11px] text-muted-foreground">
-                  Test environment endpoints operational at https://b7-a6.vercel.app/api
+                  Payments and HttpOnly session verification are routed through
+                  authenticated BFF endpoints.
                 </span>
               </div>
               <Badge variant="success" className="text-xs">
-                Connected
+                Operational
               </Badge>
             </div>
           </CardContent>
         </Card>
 
-        {/* Security & Verification Settings */}
         <Card className="border-border/60 shadow-sm">
           <CardHeader>
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-indigo-600" />
-              Listing & Account Moderation
+              Moderation Checklist Defaults
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between py-2 border-b border-border/60">
-              <div className="space-y-0.5">
+            <div className="flex items-center justify-between gap-4 py-2 border-b border-border/60">
+              <label
+                htmlFor="pref-owner-verification"
+                className="space-y-0.5 cursor-pointer"
+              >
                 <p className="text-xs font-semibold text-foreground">
                   Mandatory Owner Identity Verification
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  Require phone and NID/passport confirmation before landlords
-                  can list properties.
+                  Flag listings without verified owner phone contact during
+                  moderation.
                 </p>
-              </div>
+              </label>
               <input
+                id="pref-owner-verification"
                 type="checkbox"
-                checked={requireOwnerVerification}
-                onChange={(e) => setRequireOwnerVerification(e.target.checked)}
+                checked={prefs.requireOwnerVerification}
+                onChange={(e) =>
+                  setPrefs((prev) => ({
+                    ...prev,
+                    requireOwnerVerification: e.target.checked,
+                  }))
+                }
                 className="h-4 w-4 rounded accent-indigo-600 cursor-pointer"
               />
             </div>
 
-            <div className="flex items-center justify-between py-2 border-b border-border/60">
-              <div className="space-y-0.5">
+            <div className="flex items-center justify-between gap-4 py-2 border-b border-border/60">
+              <label
+                htmlFor="pref-auto-approve"
+                className="space-y-0.5 cursor-pointer"
+              >
                 <p className="text-xs font-semibold text-foreground">
-                  Auto-Approve Verified Owner Listings
+                  Fast-Track Trusted Owner Listings
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  Bypass manual admin inspection for landlords with 10+ positive
-                  ratings.
+                  Highlight listings from repeat verified hosts in moderation
+                  queues.
                 </p>
-              </div>
+              </label>
               <input
+                id="pref-auto-approve"
                 type="checkbox"
-                checked={autoApproveListings}
-                onChange={(e) => setAutoApproveListings(e.target.checked)}
+                checked={prefs.autoApproveListings}
+                onChange={(e) =>
+                  setPrefs((prev) => ({
+                    ...prev,
+                    autoApproveListings: e.target.checked,
+                  }))
+                }
                 className="h-4 w-4 rounded accent-indigo-600 cursor-pointer"
               />
             </div>
 
-            <div className="flex items-center justify-between py-2">
-              <div className="space-y-0.5">
+            <div className="flex items-center justify-between gap-4 py-2">
+              <label
+                htmlFor="pref-email-alerts"
+                className="space-y-0.5 cursor-pointer"
+              >
                 <p className="text-xs font-semibold text-foreground">
-                  System Alerts & Dispute Emails
+                  Maintenance Escalation Alerts
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  Dispatch email notifications to admin moderators on maintenance
-                  escalations.
+                  Surface high-priority repair tickets at the top of review
+                  views.
                 </p>
-              </div>
+              </label>
               <input
+                id="pref-email-alerts"
                 type="checkbox"
-                checked={emailNotifications}
-                onChange={(e) => setEmailNotifications(e.target.checked)}
+                checked={prefs.emailNotifications}
+                onChange={(e) =>
+                  setPrefs((prev) => ({
+                    ...prev,
+                    emailNotifications: e.target.checked,
+                  }))
+                }
                 className="h-4 w-4 rounded accent-indigo-600 cursor-pointer"
               />
             </div>
@@ -183,11 +252,9 @@ export default function AdminSettingsPage() {
         <div className="flex justify-end gap-3">
           <Button
             type="submit"
-            disabled={saving}
             className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs gap-1.5"
           >
-            <Save className="h-3.5 w-3.5" />
-            {saving ? "Saving Changes..." : "Save Platform Settings"}
+            Save Preferences Locally
           </Button>
         </div>
       </form>

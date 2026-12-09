@@ -20,15 +20,15 @@ const testimonials = [
     initials: "RI",
     avatarBg: "from-indigo-600 to-blue-700",
     quote:
-      "Managing 12 individual room leases used to take all my weekends. With UrbanMatch, tenant NIDs are verified, monthly rent comes straight through Stripe test checkout, and maintenance requests are organized neatly in my dashboard.",
+      "Managing 12 individual room leases used to take all my weekends. With UrbanMatch, tenant NIDs are verified, monthly rent comes straight through Stripe Checkout, and maintenance requests are organized neatly in my dashboard.",
     rating: 5,
     tag: "Verified Property Owner",
   },
   {
-    name: "Tanvir Ahmed",
+    name: "Nabil Chowdhury",
     role: "Undergraduate Student (NSU)",
     location: "Bashundhara R/A, Dhaka",
-    initials: "TA",
+    initials: "NC",
     avatarBg: "from-amber-500 to-orange-600",
     quote:
       "Splitting rent for a master bedroom with an attached balcony saved me 50% compared to living alone in a studio. The roommate compatibility questionnaire matched me with a fellow quiet engineering student. Couldn't ask for better!",

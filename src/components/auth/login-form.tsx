@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { GoogleLogin } from "@react-oauth/google";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
   Building2,
@@ -14,8 +15,8 @@ import {
   UserCheck,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import { AuthLottie } from "@/components/auth/auth-lottie";
@@ -28,9 +29,11 @@ import {
   useLoginMutation,
 } from "@/hooks/useAuthMutations";
 import type { AuthResponseData, LoginPayload, Role } from "@/interfaces";
-import { getDashboardPath } from "@/lib/auth";
+import { getDashboardPath, sanitizeRedirectPath } from "@/lib/auth";
 import { useAuth } from "@/providers/auth.provider";
 import { forgotPasswordSchema, loginSchema } from "@/validation";
+
+const hasGoogleAuth = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim());
 
 const demoAccounts: {
   role: Role;
@@ -60,11 +63,26 @@ const demoAccounts: {
 
 export function LoginForm() {
   const router = useRouter();
-  const { login } = useAuth();
+  const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
+  const { login, refreshUser } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
+  const [forgotError, setForgotError] = useState("");
   const [activeDemoRole, setActiveDemoRole] = useState<Role | null>(null);
   const [serverError, setServerError] = useState("");
+
+  useEffect(() => {
+    if (!showForgot) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowForgot(false);
+        setForgotError("");
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showForgot]);
 
   const loginMutation = useLoginMutation();
   const googleMutation = useGoogleAuthMutation();
@@ -95,32 +113,18 @@ export function LoginForm() {
     },
   });
 
-  const finishLogin = (
-    response: AuthResponseData,
-    fallbackEmail: string,
-    fallbackRole: Role,
-  ) => {
-    const user = response.user || {
-      id: `user-${Date.now()}`,
-      email: fallbackEmail,
-      fullName: fallbackEmail.split("@")[0],
-      role: fallbackRole,
-      passwordHash: null,
-      googleId: null,
-      phone: null,
-      profileImage: null,
-      provider: "CREDENTIAL" as const,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      deletedAt: null,
-    };
+  const finishLogin = async (response: AuthResponseData) => {
+    queryClient.clear();
+    if (response.user) {
+      login(response.user);
+    } else {
+      await refreshUser();
+    }
 
-    const token =
-      response.token || response.accessToken || `session-${Date.now()}`;
-
-    login(token, user);
-    toast.success(`Welcome back, ${user.fullName || "User"}!`);
-    router.push(getDashboardPath(user.role));
+    const displayName = response.user?.fullName || "User";
+    toast.success(`Welcome back, ${displayName}!`);
+    const safeRedirect = sanitizeRedirectPath(searchParams.get("redirect"));
+    router.push(safeRedirect ?? getDashboardPath(response.user?.role));
   };
 
   const onSubmit = (data: LoginPayload) => {
@@ -128,7 +132,7 @@ export function LoginForm() {
     loginMutation.mutate(data, {
       onSuccess: (response) => {
         if (response.success && response.data) {
-          finishLogin(response.data, data.email, "TENANT");
+          void finishLogin(response.data);
         } else {
           setServerError(response.message || "Unable to sign in.");
           toast.error(response.message || "Unable to sign in.");
@@ -149,7 +153,7 @@ export function LoginForm() {
       onSuccess: (response) => {
         setActiveDemoRole(null);
         if (response.success && response.data) {
-          finishLogin(response.data, `${role.toLowerCase()}@example.com`, role);
+          void finishLogin(response.data);
         } else {
           setServerError(
             response.message || "Unable to sign in with demo account.",
@@ -169,14 +173,27 @@ export function LoginForm() {
   };
 
   const onForgotSubmit = (data: { email: string }) => {
+    setForgotError("");
     forgotMutation.mutate(data.email, {
-      onSuccess: () => {
-        toast.success("Password reset link sent to your email.");
+      onSuccess: (response) => {
+        if (!response.success) {
+          const msg =
+            response.message || "Unable to send password reset email.";
+          setForgotError(msg);
+          toast.error(msg);
+          return;
+        }
+        toast.success(
+          response.message ||
+            "If an account exists for that email, a reset link has been sent.",
+        );
         setShowForgot(false);
         resetForgot();
       },
       onError: (err) => {
-        toast.error(err.message || "Unable to request a reset link.");
+        const msg = err.message || "Unable to request a reset link.";
+        setForgotError(msg);
+        toast.error(msg);
       },
     });
   };
@@ -332,42 +349,44 @@ export function LoginForm() {
             </Button>
           </form>
 
-          <div className="my-6 flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            or continue with
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          {hasGoogleAuth && (
+            <>
+              <div className="my-6 flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
+                <span className="h-px flex-1 bg-border" />
+                or continue with
+                <span className="h-px flex-1 bg-border" />
+              </div>
 
-          <div className="flex justify-center">
-            <GoogleLogin
-              onSuccess={({ credential }) => {
-                if (credential) {
-                  googleMutation.mutate(
-                    { idToken: credential },
-                    {
-                      onSuccess: (response) => {
-                        if (response.success && response.data) {
-                          finishLogin(
-                            response.data,
-                            "google-user@example.com",
-                            "TENANT",
-                          );
-                        } else {
-                          toast.error(
-                            response.message || "Google sign in failed.",
-                          );
-                        }
-                      },
-                      onError: (err) => {
-                        toast.error(err.message || "Google sign in failed.");
-                      },
-                    },
-                  );
-                }
-              }}
-              onError={() => toast.error("Google sign in was cancelled.")}
-            />
-          </div>
+              <div className="flex justify-center">
+                <GoogleLogin
+                  onSuccess={({ credential }) => {
+                    if (credential) {
+                      googleMutation.mutate(
+                        { idToken: credential },
+                        {
+                          onSuccess: (response) => {
+                            if (response.success && response.data) {
+                              void finishLogin(response.data);
+                            } else {
+                              toast.error(
+                                response.message || "Google sign in failed.",
+                              );
+                            }
+                          },
+                          onError: (err) => {
+                            toast.error(
+                              err.message || "Google sign in failed.",
+                            );
+                          },
+                        },
+                      );
+                    }
+                  }}
+                  onError={() => toast.error("Google sign in was cancelled.")}
+                />
+              </div>
+            </>
+          )}
 
           <p className="mt-6 text-center text-xs text-muted-foreground">
             Don&apos;t have an account?{" "}
@@ -382,9 +401,27 @@ export function LoginForm() {
       </div>
 
       {showForgot && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl">
-            <h2 className="font-heading text-lg font-bold">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="forgot-password-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Close password reset dialog"
+            onClick={() => {
+              setShowForgot(false);
+              setForgotError("");
+            }}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm cursor-default"
+          />
+          <div className="relative z-10 w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl">
+            <h2
+              id="forgot-password-title"
+              className="font-heading text-lg font-bold"
+            >
               Reset your password
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -394,22 +431,37 @@ export function LoginForm() {
               onSubmit={handleForgotSubmit(onForgotSubmit)}
               className="mt-4 space-y-4"
             >
-              <Input
-                type="email"
-                {...registerForgot("email")}
-                placeholder="name@domain.com"
-                className="h-10 rounded-xl"
-              />
+              <div>
+                <label htmlFor="forgot-email" className="sr-only">
+                  Email address
+                </label>
+                <Input
+                  id="forgot-email"
+                  type="email"
+                  aria-label="Email address for password reset"
+                  {...registerForgot("email")}
+                  placeholder="name@domain.com"
+                  className="h-10 rounded-xl"
+                />
+              </div>
               {forgotErrors.email && (
                 <p className="text-[11px] text-destructive">
                   {forgotErrors.email.message}
+                </p>
+              )}
+              {forgotError && (
+                <p className="rounded-xl border border-destructive/20 bg-destructive/10 p-2.5 text-[11px] text-destructive">
+                  {forgotError}
                 </p>
               )}
               <div className="flex justify-end gap-2">
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setShowForgot(false)}
+                  onClick={() => {
+                    setShowForgot(false);
+                    setForgotError("");
+                  }}
                   className="rounded-xl"
                 >
                   Cancel

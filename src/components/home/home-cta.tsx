@@ -1,6 +1,5 @@
 "use client";
 
-import { Lottie } from "lottie-react";
 import {
   CheckCircle2,
   KeyRound,
@@ -9,9 +8,14 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
+
+const Lottie = dynamic(() => import("lottie-react").then((mod) => mod.Lottie), {
+  ssr: false,
+});
 
 // Key Handover & Celebration Lottie Vector
 const ctaCelebrationLottie = {
@@ -168,7 +172,7 @@ export function HomeCta() {
               </div>
 
               <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
-                Join 15,000+ Happy Renters & Verified Landlords Today
+                Join 1,200+ Happy Renters & Verified Landlords Today
               </h2>
 
               <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl">

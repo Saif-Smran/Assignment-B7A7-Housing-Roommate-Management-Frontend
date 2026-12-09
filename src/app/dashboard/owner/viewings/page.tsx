@@ -3,6 +3,7 @@
 import { CalendarCheck, CalendarX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { getProperties } from "@/api/properties.api";
 import {
   getViewingRequests,
   updateViewingRequestStatus,
@@ -16,22 +17,33 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ViewingRequest } from "@/interfaces";
-import { getAuthToken } from "@/lib/auth";
 
 export default function OwnerViewingsPage() {
   const [viewings, setViewings] = useState<ViewingRequest[]>([]);
+  const [propertyTitles, setPropertyTitles] = useState<Record<string, string>>(
+    {},
+  );
   const [loading, setLoading] = useState(true);
-  const token = getAuthToken() || undefined;
+
   useEffect(() => {
-    getViewingRequests(token)
-      .then((response) => {
-        if (response.success) setViewings(response.data?.items ?? []);
-        else toast.error(response.message || "Unable to load viewings.");
+    Promise.all([getViewingRequests(), getProperties({ limit: 100 })])
+      .then(([viewingsRes, propsRes]) => {
+        if (viewingsRes.success) setViewings(viewingsRes.data?.items ?? []);
+        else toast.error(viewingsRes.message || "Unable to load viewings.");
+
+        if (propsRes.success && propsRes.data?.items) {
+          setPropertyTitles(
+            Object.fromEntries(
+              propsRes.data.items.map((prop) => [prop.id, prop.title]),
+            ),
+          );
+        }
       })
       .finally(() => setLoading(false));
-  }, [token]);
+  }, []);
+
   async function update(id: string, status: "CONFIRMED" | "CANCELLED") {
-    const response = await updateViewingRequestStatus(id, status, token);
+    const response = await updateViewingRequestStatus(id, status);
     if (!response.success)
       toast.error(response.message || "Unable to update viewing.");
     else {
@@ -41,6 +53,7 @@ export default function OwnerViewingsPage() {
       toast.success(`Viewing ${status.toLowerCase()}.`);
     }
   }
+
   return (
     <section className={ownerSectionClass}>
       <OwnerPageHeader
@@ -58,10 +71,12 @@ export default function OwnerViewingsPage() {
               <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
                 <div>
                   <p className="font-medium">
-                    {new Date(viewing.scheduledAt).toLocaleString()}
+                    {propertyTitles[viewing.propertyId] ||
+                      "Property Viewing Request"}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Tenant: {viewing.tenantId} · Property: {viewing.propertyId}
+                    {new Date(viewing.scheduledAt).toLocaleString()} · Tenant #
+                    {viewing.tenantId.slice(0, 8)}
                   </p>
                   {viewing.notes && (
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -74,12 +89,14 @@ export default function OwnerViewingsPage() {
                   {viewing.status === "PENDING" && (
                     <>
                       <Button
+                        type="button"
                         size="sm"
                         onClick={() => void update(viewing.id, "CONFIRMED")}
                       >
                         <CalendarCheck /> Confirm
                       </Button>
                       <Button
+                        type="button"
                         size="sm"
                         variant="destructive"
                         onClick={() => void update(viewing.id, "CANCELLED")}

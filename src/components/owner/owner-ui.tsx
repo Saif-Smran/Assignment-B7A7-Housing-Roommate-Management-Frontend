@@ -4,6 +4,10 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
+export function formatCurrencyBdt(amount: number): string {
+  return `৳${amount.toLocaleString()}`;
+}
+
 export function OwnerPageHeader({
   eyebrow = "Owner workspace",
   title,
@@ -24,7 +28,7 @@ export function OwnerPageHeader({
         >
           <ArrowLeft className="h-3 w-3" /> Overview
         </Link>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
           {eyebrow}
         </p>
         <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight">
@@ -39,11 +43,18 @@ export function OwnerPageHeader({
 
 export function OwnerStatus({ value }: { value: string }) {
   const normalized = value.toUpperCase();
-  const variant = ["APPROVED", "COMPLETED", "CONFIRMED", "RESOLVED"].includes(
-    normalized,
-  )
+  const variant = [
+    "APPROVED",
+    "COMPLETED",
+    "CONFIRMED",
+    "RESOLVED",
+    "AVAILABLE",
+    "ACTIVE",
+  ].includes(normalized)
     ? "success"
-    : ["REJECTED", "CANCELLED", "FAILED"].includes(normalized)
+    : ["REJECTED", "CANCELLED", "FAILED", "UNAVAILABLE", "INACTIVE"].includes(
+          normalized,
+        )
       ? "destructive"
       : "warning";
   return <Badge variant={variant}>{normalized.replaceAll("_", " ")}</Badge>;
@@ -53,7 +64,7 @@ export function OwnerEmpty({ message }: { message: string }) {
   return (
     <Card className="border-dashed">
       <CardContent className="flex flex-col items-center justify-center gap-2 py-14 text-center text-sm text-muted-foreground">
-        <Inbox className="h-8 w-8 text-indigo-600" />
+        <Inbox className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
         <p>{message}</p>
       </CardContent>
     </Card>

@@ -1,44 +1,63 @@
 "use client";
 
 import * as React from "react";
+import type { Payment } from "@/interfaces";
 
 interface RevenueChartProps {
   totalRevenue: number;
   completedTransactions: number;
+  payments?: Payment[];
 }
 
 export function AdminRevenueBarChart({
   totalRevenue,
   completedTransactions,
+  payments = [],
 }: RevenueChartProps) {
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
 
-  // Derive dynamic 6-month historical values relative to totalRevenue
-  const baseRevenue = Math.max(totalRevenue, 45000);
-  const months = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
-  const ratios = [0.45, 0.6, 0.72, 0.85, 0.92, 1.0];
+  const buckets = React.useMemo(() => {
+    const completed = payments.filter((p) => p.status === "COMPLETED");
+    const byType = [
+      { label: "Rent", key: "RENT" },
+      { label: "Deposit", key: "DEPOSIT" },
+      { label: "Utility", key: "UTILITY" },
+      { label: "Booking", key: "BOOKING" },
+    ].map(({ label, key }) => {
+      const matching = completed.filter((p) => p.paymentType === key);
+      return {
+        label,
+        revenue: matching.reduce((sum, p) => sum + p.amount, 0),
+        transactions: matching.length,
+      };
+    });
 
-  const data = months.map((month, idx) => {
-    const val = Math.round((baseRevenue * ratios[idx]) / 6);
-    return {
-      month,
-      revenue: val,
-      transactions: Math.max(
-        1,
-        Math.round((completedTransactions * ratios[idx]) / 6),
-      ),
-    };
-  });
+    const hasTypeData = byType.some((b) => b.revenue > 0 || b.transactions > 0);
+    if (hasTypeData) {
+      return byType;
+    }
 
-  const maxVal = Math.max(...data.map((d) => d.revenue), 1000);
-  const chartHeight = 140;
+    if (totalRevenue > 0 || completedTransactions > 0) {
+      return [
+        {
+          label: "Settled",
+          revenue: totalRevenue,
+          transactions: completedTransactions,
+        },
+      ];
+    }
+
+    return [];
+  }, [payments, totalRevenue, completedTransactions]);
+
+  const maxVal = Math.max(...buckets.map((d) => d.revenue), 1);
 
   return (
     <div className="w-full space-y-3">
       <div className="flex items-center justify-between text-xs">
         <div>
           <span className="text-[10px] text-muted-foreground block uppercase font-medium">
-            Active 6-Month Trajectory
+            Settled Platform Revenue
           </span>
           <span className="font-heading font-extrabold text-lg text-emerald-600 dark:text-emerald-400">
             ৳{totalRevenue.toLocaleString()}
@@ -46,7 +65,7 @@ export function AdminRevenueBarChart({
         </div>
         <div className="text-right">
           <span className="text-[10px] text-muted-foreground block uppercase font-medium">
-            Total Succeeded
+            Completed Transactions
           </span>
           <span className="font-semibold text-foreground">
             {completedTransactions} Payouts
@@ -54,107 +73,73 @@ export function AdminRevenueBarChart({
         </div>
       </div>
 
-      {/* SVG Bar Chart */}
-      <div className="relative pt-4 pb-2">
-        <svg
-          viewBox="0 0 320 160"
-          className="w-full overflow-visible"
-          role="img"
-          aria-label="Monthly Revenue Bar Chart"
-        >
-          {/* Subtle Grid Lines */}
-          <line
-            x1="0"
-            y1="20"
-            x2="320"
-            y2="20"
-            stroke="currentColor"
-            className="text-border/40"
-            strokeDasharray="3 3"
-          />
-          <line
-            x1="0"
-            y1="70"
-            x2="320"
-            y2="70"
-            stroke="currentColor"
-            className="text-border/40"
-            strokeDasharray="3 3"
-          />
-          <line
-            x1="0"
-            y1="120"
-            x2="320"
-            y2="120"
-            stroke="currentColor"
-            className="text-border/80"
-          />
+      {buckets.length === 0 ? (
+        <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-border text-xs text-muted-foreground">
+          No completed payment transactions recorded yet.
+        </div>
+      ) : (
+        <div className="relative pt-8 pb-2">
+          {hoveredIdx !== null && buckets[hoveredIdx] && (
+            <div className="absolute top-0 right-2 rounded-xl border border-border bg-card px-2.5 py-1.5 shadow-xl text-xs z-10 pointer-events-none">
+              <p className="font-heading font-bold text-foreground">
+                {buckets[hoveredIdx].label}: ৳
+                {buckets[hoveredIdx].revenue.toLocaleString()}
+              </p>
+              <p className="text-[10px] text-muted-foreground">
+                {buckets[hoveredIdx].transactions} completed transaction(s)
+              </p>
+            </div>
+          )}
 
-          {data.map((item, i) => {
-            const barWidth = 32;
-            const gap = (320 - barWidth * data.length) / (data.length + 1);
-            const x = gap + i * (barWidth + gap);
-            const barH = Math.max(12, (item.revenue / maxVal) * chartHeight);
-            const y = 120 - barH;
-            const isHovered = hoveredIdx === i;
+          <div
+            role="img"
+            aria-label="Settled revenue by payment type"
+            className="flex h-36 items-end justify-around gap-3 border-b border-border/80 px-4 pt-4"
+          >
+            {buckets.map((item, i) => {
+              const heightPct =
+                item.revenue > 0
+                  ? Math.max(10, Math.round((item.revenue / maxVal) * 100))
+                  : 4;
+              const isHovered = hoveredIdx === i;
 
-            return (
-              <g
-                key={item.month}
-                onMouseEnter={() => setHoveredIdx(i)}
-                onMouseLeave={() => setHoveredIdx(null)}
-                className="cursor-pointer group"
-              >
-                {/* Bar Rectangle */}
-                <rect
-                  x={x}
-                  y={y}
-                  width={barWidth}
-                  height={barH}
-                  rx="6"
-                  className={`transition-all duration-200 ${
-                    isHovered
-                      ? "fill-indigo-600 dark:fill-indigo-400"
-                      : "fill-indigo-500/80 dark:fill-indigo-500/70 group-hover:fill-indigo-600"
-                  }`}
-                />
-
-                {/* Top cap glow */}
-                <rect
-                  x={x}
-                  y={y}
-                  width={barWidth}
-                  height="3"
-                  rx="1.5"
-                  className="fill-indigo-300 dark:fill-indigo-200"
-                />
-
-                {/* X-axis Label */}
-                <text
-                  x={x + barWidth / 2}
-                  y="140"
-                  textAnchor="middle"
-                  className="text-[10px] fill-muted-foreground font-medium"
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  aria-label={`${item.label}: ৳${item.revenue.toLocaleString()} across ${item.transactions} transactions`}
+                  onMouseEnter={() => setHoveredIdx(i)}
+                  onMouseLeave={() => setHoveredIdx(null)}
+                  onFocus={() => setHoveredIdx(i)}
+                  onBlur={() => setHoveredIdx(null)}
+                  className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5 focus:outline-none"
                 >
-                  {item.month}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-
-        {/* Hover Tooltip Overlay */}
-        {hoveredIdx !== null && (
-          <div className="absolute top-0 right-2 rounded-xl border border-border bg-card px-2.5 py-1.5 shadow-xl text-xs z-10 pointer-events-none animate-in fade-in">
-            <p className="font-heading font-bold text-foreground">
-              {data[hoveredIdx].month}: ৳{data[hoveredIdx].revenue.toLocaleString()}
-            </p>
-            <p className="text-[10px] text-muted-foreground">
-              {data[hoveredIdx].transactions} transactions
-            </p>
+                  <div
+                    style={{ height: `${heightPct}%` }}
+                    className={`w-full max-w-12 rounded-t-lg transition-all duration-200 ${
+                      item.revenue === 0
+                        ? "bg-muted"
+                        : isHovered
+                          ? "bg-indigo-600 dark:bg-indigo-400"
+                          : "bg-indigo-500/80 dark:bg-indigo-500/70 group-hover:bg-indigo-600"
+                    }`}
+                  />
+                </button>
+              );
+            })}
           </div>
-        )}
-      </div>
+          <div className="mt-2 flex justify-around gap-3 px-4">
+            {buckets.map((item) => (
+              <span
+                key={item.label}
+                className="flex-1 text-center text-[11px] font-medium text-muted-foreground"
+              >
+                {item.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -170,16 +155,24 @@ export function AdminUserRoleDonutChart({
   owners,
   admins,
 }: DonutChartProps) {
-  const total = tenants + owners + admins || 1;
+  const total = tenants + owners + admins;
+
+  if (total === 0) {
+    return (
+      <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-border text-xs text-muted-foreground">
+        No user role demographics available yet.
+      </div>
+    );
+  }
+
   const pTenant = Math.round((tenants / total) * 100);
   const pOwner = Math.round((owners / total) * 100);
-  const pAdmin = Math.max(1, 100 - pTenant - pOwner);
+  const pAdmin = Math.max(0, 100 - pTenant - pOwner);
 
-  // SVG circle calculations (circumference = 2 * PI * 40 = 251.32)
   const circumference = 251.32;
-  const strokeTenant = (pTenant / 100) * circumference;
-  const strokeOwner = (pOwner / 100) * circumference;
-  const strokeAdmin = (pAdmin / 100) * circumference;
+  const strokeTenant = (tenants / total) * circumference;
+  const strokeOwner = (owners / total) * circumference;
+  const strokeAdmin = (admins / total) * circumference;
 
   const offsetTenant = 0;
   const offsetOwner = -strokeTenant;
@@ -187,15 +180,15 @@ export function AdminUserRoleDonutChart({
 
   return (
     <div className="flex flex-col sm:flex-row items-center gap-6">
-      {/* SVG Donut Circle */}
       <div className="relative flex items-center justify-center shrink-0">
         <svg
           width="130"
           height="130"
           viewBox="0 0 100 100"
-          className="-rotate-90 overflow-visible"
+          className="-rotate-90"
+          role="img"
+          aria-label="User role distribution chart"
         >
-          {/* Background circle track */}
           <circle
             cx="50"
             cy="50"
@@ -206,50 +199,49 @@ export function AdminUserRoleDonutChart({
             className="text-muted/40"
           />
 
-          {/* Tenants (Indigo) */}
-          <circle
-            cx="50"
-            cy="50"
-            r="40"
-            fill="transparent"
-            stroke="rgb(99 102 241)"
-            strokeWidth="12"
-            strokeDasharray={`${strokeTenant} ${circumference - strokeTenant}`}
-            strokeDashoffset={offsetTenant}
-            strokeLinecap="round"
-            className="transition-all duration-500"
-          />
+          {tenants > 0 && (
+            <circle
+              cx="50"
+              cy="50"
+              r="40"
+              fill="transparent"
+              stroke="rgb(99 102 241)"
+              strokeWidth="12"
+              strokeDasharray={`${strokeTenant} ${circumference - strokeTenant}`}
+              strokeDashoffset={offsetTenant}
+              className="transition-all duration-500"
+            />
+          )}
 
-          {/* Owners (Purple) */}
-          <circle
-            cx="50"
-            cy="50"
-            r="40"
-            fill="transparent"
-            stroke="rgb(168 85 247)"
-            strokeWidth="12"
-            strokeDasharray={`${strokeOwner} ${circumference - strokeOwner}`}
-            strokeDashoffset={offsetOwner}
-            strokeLinecap="round"
-            className="transition-all duration-500"
-          />
+          {owners > 0 && (
+            <circle
+              cx="50"
+              cy="50"
+              r="40"
+              fill="transparent"
+              stroke="rgb(168 85 247)"
+              strokeWidth="12"
+              strokeDasharray={`${strokeOwner} ${circumference - strokeOwner}`}
+              strokeDashoffset={offsetOwner}
+              className="transition-all duration-500"
+            />
+          )}
 
-          {/* Admins (Rose) */}
-          <circle
-            cx="50"
-            cy="50"
-            r="40"
-            fill="transparent"
-            stroke="rgb(244 63 94)"
-            strokeWidth="12"
-            strokeDasharray={`${strokeAdmin} ${circumference - strokeAdmin}`}
-            strokeDashoffset={offsetAdmin}
-            strokeLinecap="round"
-            className="transition-all duration-500"
-          />
+          {admins > 0 && (
+            <circle
+              cx="50"
+              cy="50"
+              r="40"
+              fill="transparent"
+              stroke="rgb(244 63 94)"
+              strokeWidth="12"
+              strokeDasharray={`${strokeAdmin} ${circumference - strokeAdmin}`}
+              strokeDashoffset={offsetAdmin}
+              className="transition-all duration-500"
+            />
+          )}
         </svg>
 
-        {/* Center Stat */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
           <span className="font-heading font-black text-lg text-foreground leading-tight">
             {total}
@@ -260,7 +252,6 @@ export function AdminUserRoleDonutChart({
         </div>
       </div>
 
-      {/* Legend */}
       <div className="space-y-2.5 w-full text-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

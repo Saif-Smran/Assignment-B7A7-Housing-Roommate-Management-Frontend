@@ -2,9 +2,10 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Ban, ClipboardList } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { updateApplicationStatus } from "@/api/applications.api";
+import { getProperties } from "@/api/properties.api";
 import {
   TenantEmpty,
   TenantPageHeader,
@@ -16,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useTenantApplicationsQuery } from "@/hooks/useQueries";
 import type { Application, ApplicationStatus } from "@/interfaces";
-import { getAuthToken } from "@/lib/auth";
 
 const filters: Array<"ALL" | ApplicationStatus> = [
   "ALL",
@@ -30,7 +30,23 @@ export default function TenantApplicationsPage() {
   const queryClient = useQueryClient();
   const { data, isLoading: loading } = useTenantApplicationsQuery();
   const [filter, setFilter] = useState<(typeof filters)[number]>("ALL");
-  const token = getAuthToken() || undefined;
+  const [roomLabels, setRoomLabels] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    void getProperties({ limit: 100 }).then((res) => {
+      if (res.success && res.data?.items) {
+        const labels: Record<string, string> = {};
+        for (const prop of res.data.items) {
+          for (const room of prop.rooms ?? []) {
+            labels[room.id] = `${prop.title} · ${
+              room.roomNumber ? `Room #${room.roomNumber}` : room.roomType
+            }`;
+          }
+        }
+        setRoomLabels(labels);
+      }
+    });
+  }, []);
 
   const applications = data ?? [];
 
@@ -43,18 +59,15 @@ export default function TenantApplicationsPage() {
   );
 
   async function cancel(application: Application) {
-    const response = await updateApplicationStatus(
-      application.id,
-      "CANCELLED",
-      token,
-    );
+    const response = await updateApplicationStatus(application.id, "CANCELLED");
     if (!response.success) {
       toast.error(response.message || "Unable to cancel application.");
     } else {
-      queryClient.invalidateQueries({ queryKey: ["tenant"] });
+      void queryClient.invalidateQueries({ queryKey: ["tenant"] });
       toast.success("Application cancelled.");
     }
   }
+
   return (
     <section className={tenantSectionClass}>
       <TenantPageHeader
@@ -65,6 +78,7 @@ export default function TenantApplicationsPage() {
         {filters.map((value) => (
           <Button
             key={value}
+            type="button"
             size="sm"
             variant={filter === value ? "default" : "outline"}
             onClick={() => setFilter(value)}
@@ -85,9 +99,12 @@ export default function TenantApplicationsPage() {
                 <div className="flex gap-3">
                   <ClipboardList className="mt-1 h-5 w-5 text-indigo-600" />
                   <div>
-                    <p className="font-medium">Room application</p>
+                    <p className="font-medium">
+                      {roomLabels[application.roomId] || "Room application"}
+                    </p>
                     <p className="text-sm text-muted-foreground">
-                      Room: {application.roomId}
+                      Submitted{" "}
+                      {new Date(application.createdAt).toLocaleDateString()}
                     </p>
                     <p className="mt-1 text-sm">
                       Move-in:{" "}
@@ -106,6 +123,7 @@ export default function TenantApplicationsPage() {
                   </Badge>
                   {application.status === "PENDING" && (
                     <Button
+                      type="button"
                       variant="destructive"
                       size="sm"
                       onClick={() => void cancel(application)}

@@ -4,21 +4,22 @@ import {
   BadgeCheck,
   CalendarCheck,
   Clock,
+  Copy,
   Eye,
-  MessageCircle,
   Phone,
   ShieldCheck,
   Zap,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
+import { toast } from "react-toastify";
 import { RoomApplicationDialog } from "@/components/room/room-application-dialog";
 import { RoomViewingDialog } from "@/components/room/room-viewing-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { PropertyDetails, Room } from "@/interfaces";
-import { isAuthenticated } from "@/lib/auth";
+import { useAuth } from "@/providers/auth.provider";
 
 interface RoomBookingCardProps {
   property: PropertyDetails;
@@ -30,6 +31,7 @@ export function RoomBookingCard({
   property,
   selectedRoom: initialSelectedRoom,
 }: RoomBookingCardProps) {
+  const { isAuthenticated, isLoading } = useAuth();
   const availableRooms =
     property.rooms?.filter((room) => room.isAvailable) ?? [];
   const router = useRouter();
@@ -40,23 +42,45 @@ export function RoomBookingCard({
   );
   const [isApplyOpen, setIsApplyOpen] = React.useState(false);
   const [isViewingOpen, setIsViewingOpen] = React.useState(false);
+  const [showContactDetails, setShowContactDetails] = React.useState(false);
+
+  const redirectToLogin = () => {
+    const currentPath = window.location.pathname + window.location.search;
+    toast.info("Please sign in to continue.");
+    router.push(`/login?redirect=${encodeURIComponent(currentPath)}`);
+  };
 
   const handleApplyClick = () => {
-    if (!isAuthenticated()) {
-      const currentPath = window.location.pathname + window.location.search;
-      router.push(`/login?redirect=${encodeURIComponent(currentPath)}`);
+    if (!isLoading && !isAuthenticated) {
+      redirectToLogin();
       return;
     }
     setIsApplyOpen(true);
   };
 
   const handleViewingClick = () => {
-    if (!isAuthenticated()) {
-      const currentPath = window.location.pathname + window.location.search;
-      router.push(`/login?redirect=${encodeURIComponent(currentPath)}`);
+    if (!isLoading && !isAuthenticated) {
+      redirectToLogin();
       return;
     }
     setIsViewingOpen(true);
+  };
+
+  const handleRevealHostContact = () => {
+    if (!isLoading && !isAuthenticated) {
+      redirectToLogin();
+      return;
+    }
+    setShowContactDetails((prev) => !prev);
+  };
+
+  const copyContact = async (value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(`${label} copied to clipboard.`);
+    } catch {
+      toast.info(`${label}: ${value}`);
+    }
   };
 
   React.useEffect(() => {
@@ -65,7 +89,6 @@ export function RoomBookingCard({
     }
   }, [initialSelectedRoom]);
 
-  // Determine active room or lowest rent
   const activeRoom = selectedRoom || property.rooms?.[0];
   const rent = activeRoom?.rentAmount || 0;
   const deposit = activeRoom?.securityDeposit || rent;
@@ -142,7 +165,7 @@ export function RoomBookingCard({
 
             {/* Fee Breakdown List */}
             {!activeRoom && (
-              <div className="rounded-xl border border-amber-200 bg-amber-500/10 p-3 text-xs text-amber-700">
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
                 This property has no rooms available for rent right now.
               </div>
             )}
@@ -198,7 +221,7 @@ export function RoomBookingCard({
               </div>
               <div className="flex items-center gap-1">
                 <CalendarCheck className="h-4 w-4 text-purple-500" />
-                <span>Instant Confirmation</span>
+                <span>Direct Landlord</span>
               </div>
             </div>
           </CardContent>
@@ -223,7 +246,7 @@ export function RoomBookingCard({
                 </div>
                 <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
                   <Clock className="h-3 w-3 text-emerald-500" />
-                  Typically responds in under 1 hour
+                  Verified property host
                 </p>
               </div>
             </div>
@@ -236,20 +259,69 @@ export function RoomBookingCard({
                 onClick={handleViewingClick}
                 className="w-full rounded-xl text-xs gap-1.5"
               >
-                <MessageCircle className="h-3.5 w-3.5 text-indigo-500" />
-                Send Inquiry
+                <Eye className="h-3.5 w-3.5 text-indigo-500" />
+                Request Tour
               </Button>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={handleViewingClick}
+                onClick={handleRevealHostContact}
+                aria-expanded={showContactDetails}
                 className="w-full rounded-xl text-xs gap-1.5"
               >
                 <Phone className="h-3.5 w-3.5 text-purple-500" />
-                Call Host
+                Host Contact
               </Button>
             </div>
+
+            {showContactDetails && (
+              <div className="rounded-xl border border-border/60 bg-muted/40 p-3 space-y-2 text-xs">
+                {property.owner.phone ? (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">Phone:</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyContact(
+                          property.owner?.phone || "",
+                          "Host phone",
+                        )
+                      }
+                      className="inline-flex items-center gap-1 font-semibold text-foreground hover:text-indigo-600"
+                    >
+                      {property.owner.phone}
+                      <Copy className="h-3 w-3" />
+                    </button>
+                  </div>
+                ) : null}
+                {property.owner.email ? (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">Email:</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyContact(
+                          property.owner?.email || "",
+                          "Host email",
+                        )
+                      }
+                      className="inline-flex items-center gap-1 font-semibold text-foreground hover:text-indigo-600 truncate"
+                    >
+                      {property.owner.email}
+                      <Copy className="h-3 w-3 shrink-0" />
+                    </button>
+                  </div>
+                ) : null}
+                {!property.owner.phone && !property.owner.email && (
+                  <p className="text-muted-foreground">
+                    Direct phone/email is private. Use &ldquo;Request
+                    Tour&rdquo; or &ldquo;Apply for this Room&rdquo; to message
+                    the host directly.
+                  </p>
+                )}
+              </div>
+            )}
           </Card>
         )}
       </div>

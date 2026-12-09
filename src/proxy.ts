@@ -1,90 +1,94 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { getDashboardPath } from "@/lib/auth";
+import {
+  ACCESS_TOKEN_COOKIE,
+  clearSessionCookies,
+  verifySessionToken,
+} from "@/lib/session";
 
-function decodeJwtRole(token?: string): string | null {
-  if (!token) return null;
-  try {
-    const parts = token.split(".");
-    if (parts.length < 2) return null;
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const jsonPayload = atob(base64);
-    const parsed = JSON.parse(jsonPayload);
-    return parsed.role || parsed.user?.role || null;
-  } catch {
-    return null;
-  }
-}
+export type ProxyAction =
+  | { type: "next"; clearCookies?: boolean }
+  | { type: "redirect"; destination: string; clearCookies?: boolean };
 
-function getRoleDashboardPath(role?: string | null): string {
-  switch (role?.toUpperCase()) {
-    case "ADMIN":
-      return "/dashboard/admin";
-    case "OWNER":
-      return "/dashboard/owner";
-    case "TENANT":
-      return "/dashboard/tenant";
-    default:
-      return "/dashboard/tenant";
-  }
-}
+export async function resolveProxyAction(input: {
+  pathname: string;
+  accessToken?: string;
+  jwtSecret?: string;
+}): Promise<ProxyAction> {
+  const { pathname, accessToken, jwtSecret } = input;
+  const session = await verifySessionToken(accessToken, jwtSecret);
+  const isAuthenticated = session !== null;
+  const hasStaleCookie = Boolean(accessToken && !isAuthenticated);
 
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-
-  const token =
-    request.cookies.get("accessToken")?.value ||
-    request.cookies.get("token")?.value ||
-    request.cookies.get("authToken")?.value;
-
-  const cookieRole = request.cookies.get("role")?.value;
-  const role = cookieRole || decodeJwtRole(token);
-  const isAuthenticated = Boolean(token && token.trim() !== "");
-
-  // Public auth pages: redirect already authenticated users to their dashboard
   if (pathname === "/login" || pathname === "/register") {
     if (isAuthenticated) {
-      const destination = getRoleDashboardPath(role);
-      return NextResponse.redirect(new URL(destination, request.url));
+      return {
+        type: "redirect",
+        destination: getDashboardPath(session.role),
+      };
     }
-    return NextResponse.next();
+    return { type: "next", clearCookies: hasStaleCookie };
   }
 
-  // Dashboard routes protection
   if (pathname.startsWith("/dashboard")) {
     if (!isAuthenticated) {
-      const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("redirect", pathname);
-      return NextResponse.redirect(loginUrl);
+      return {
+        type: "redirect",
+        destination: `/login?redirect=${encodeURIComponent(pathname)}`,
+        clearCookies: hasStaleCookie,
+      };
     }
 
-    // Direct /dashboard hit: redirect to specific role dashboard
     if (pathname === "/dashboard" || pathname === "/dashboard/") {
-      const destination = getRoleDashboardPath(role);
-      return NextResponse.redirect(new URL(destination, request.url));
+      return {
+        type: "redirect",
+        destination: getDashboardPath(session.role),
+      };
     }
 
-    const normalizedRole = role?.toUpperCase();
+    const role = session.role;
 
-    // Role-specific route boundaries
-    if (pathname.startsWith("/dashboard/admin") && normalizedRole !== "ADMIN") {
-      const destination = getRoleDashboardPath(role);
-      return NextResponse.redirect(new URL(destination, request.url));
+    if (pathname.startsWith("/dashboard/admin") && role !== "ADMIN") {
+      return { type: "redirect", destination: getDashboardPath(role) };
     }
 
-    if (pathname.startsWith("/dashboard/owner") && normalizedRole !== "OWNER") {
-      const destination = getRoleDashboardPath(role);
-      return NextResponse.redirect(new URL(destination, request.url));
+    if (pathname.startsWith("/dashboard/owner") && role !== "OWNER") {
+      return { type: "redirect", destination: getDashboardPath(role) };
     }
 
-    if (
-      pathname.startsWith("/dashboard/tenant") &&
-      normalizedRole !== "TENANT"
-    ) {
-      const destination = getRoleDashboardPath(role);
-      return NextResponse.redirect(new URL(destination, request.url));
+    if (pathname.startsWith("/dashboard/tenant") && role !== "TENANT") {
+      return { type: "redirect", destination: getDashboardPath(role) };
     }
   }
 
-  return NextResponse.next();
+  return { type: "next" };
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const accessToken = request.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
+
+  const action = await resolveProxyAction({
+    pathname,
+    accessToken,
+    jwtSecret: process.env.JWT_ACCESS_SECRET,
+  });
+
+  if (action.type === "redirect") {
+    const response = NextResponse.redirect(
+      new URL(action.destination, request.url),
+    );
+    if (action.clearCookies) {
+      clearSessionCookies(response);
+    }
+    return response;
+  }
+
+  const response = NextResponse.next();
+  if (action.clearCookies) {
+    clearSessionCookies(response);
+  }
+  return response;
 }
 
 export const config = {

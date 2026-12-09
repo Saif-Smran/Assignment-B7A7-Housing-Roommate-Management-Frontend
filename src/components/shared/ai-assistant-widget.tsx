@@ -1,38 +1,91 @@
 "use client";
 
 import { MessageCircle, Send, Sparkles, X } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type ChatMessage = {
+  id: string;
   role: "user" | "assistant";
   content: string;
 };
 
+const STARTER_PROMPTS = [
+  "Rooms in Dhanmondi under ৳15k",
+  "How does booking work?",
+  "Best shared flats in Banani",
+];
+
 const initialMessage: ChatMessage = {
+  id: "msg-welcome",
   role: "assistant",
   content:
-    "Hello! Looking for a room or roommate in Dhaka? Ask me anything about UrbanMatch.",
+    "Hello! Looking for a room or roommate in Bangladesh? Ask me about live listings, budgets, or booking steps.",
 };
 
 function renderInlineMarkdown(text: string): ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  const tokenRegex =
+    /(\[[^\]]+\]\(\/properties\/[a-zA-Z0-9_-]+\)|\/properties\/[a-zA-Z0-9_-]+|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+  const parts = text.split(tokenRegex);
+  const seenCounts = new Map<string, number>();
+
   return parts.map((part) => {
+    const seen = (seenCounts.get(part) ?? 0) + 1;
+    seenCounts.set(part, seen);
+    const key = `tok-${part.slice(0, 16)}-${seen}`;
+
+    const mdLink = part.match(
+      /^\[([^\]]+)\]\((\/properties\/[a-zA-Z0-9_-]+)\)$/,
+    );
+    if (mdLink) {
+      return (
+        <Link
+          key={key}
+          href={mdLink[2]}
+          className="font-semibold text-indigo-600 dark:text-indigo-400 underline underline-offset-2 hover:text-indigo-700"
+        >
+          {mdLink[1]}
+        </Link>
+      );
+    }
+
+    if (/^\/properties\/[a-zA-Z0-9_-]+$/.test(part)) {
+      return (
+        <Link
+          key={key}
+          href={part}
+          className="font-semibold text-indigo-600 dark:text-indigo-400 underline underline-offset-2 hover:text-indigo-700"
+        >
+          View Listing
+        </Link>
+      );
+    }
+
     if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={`bold-${part}`}>{part.slice(2, -2)}</strong>;
+      return <strong key={key}>{part.slice(2, -2)}</strong>;
     }
+
     if (part.startsWith("*") && part.endsWith("*")) {
-      return <em key={`italic-${part}`}>{part.slice(1, -1)}</em>;
+      return <em key={key}>{part.slice(1, -1)}</em>;
     }
+
     return part;
   });
 }
 
-function AssistantMessage({ content }: { content: string }) {
+function AssistantMessage({
+  content,
+  messageId,
+}: {
+  content: string;
+  messageId: string;
+}) {
   const normalizedContent = content.replace(/(\s)(\d+\.\s+\*\*)/g, "\n\n$2");
   const blocks = normalizedContent.split(/\n{2,}/);
+  const blockCounts = new Map<string, number>();
 
   return (
     <div className="space-y-2 leading-relaxed">
@@ -44,19 +97,24 @@ function AssistantMessage({ content }: { content: string }) {
 
         if (lines.length === 0) return null;
 
+        const blockSeen = (blockCounts.get(block) ?? 0) + 1;
+        blockCounts.set(block, blockSeen);
+        const blockKey = `${messageId}-blk-${block.slice(0, 20)}-${blockSeen}`;
+        const lineCounts = new Map<string, number>();
+
         return (
-          <div key={block}>
+          <div key={blockKey} className="space-y-1">
             {lines.map((line) => {
+              const lineSeen = (lineCounts.get(line) ?? 0) + 1;
+              lineCounts.set(line, lineSeen);
+              const lineKey = `${blockKey}-ln-${line.slice(0, 20)}-${lineSeen}`;
               const heading = line.match(/^#{1,3}\s+(.+)$/);
               const bullet = line.match(/^[-*]\s+(.+)$/);
               const numbered = line.match(/^\d+\.\s+(.+)$/);
 
               if (heading) {
                 return (
-                  <p
-                    key={`heading-${line}`}
-                    className="font-semibold text-foreground"
-                  >
+                  <p key={lineKey} className="font-semibold text-foreground">
                     {renderInlineMarkdown(heading[1])}
                   </p>
                 );
@@ -64,8 +122,8 @@ function AssistantMessage({ content }: { content: string }) {
 
               if (bullet || numbered) {
                 return (
-                  <div key={`list-${line}`} className="flex gap-2 pl-1">
-                    <span className="text-indigo-600">
+                  <div key={lineKey} className="flex gap-2 pl-1">
+                    <span className="text-indigo-600 dark:text-indigo-400">
                       {numbered ? line.match(/^\d+/)?.[0] : "•"}
                     </span>
                     <span>
@@ -75,9 +133,7 @@ function AssistantMessage({ content }: { content: string }) {
                 );
               }
 
-              return (
-                <p key={`paragraph-${line}`}>{renderInlineMarkdown(line)}</p>
-              );
+              return <p key={lineKey}>{renderInlineMarkdown(line)}</p>;
             })}
           </div>
         );
@@ -91,22 +147,46 @@ export function AiAssistantWidget() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([initialMessage]);
+  const counterRef = useRef(1);
 
-  const send = async () => {
-    const content = input.trim();
+  const nextId = () => {
+    counterRef.current += 1;
+    return `msg-${counterRef.current}`;
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
+
+  const send = async (overrideText?: string) => {
+    const content = (overrideText ?? input).trim();
     if (!content || loading) return;
 
-    const userMessage: ChatMessage = { role: "user", content };
+    const userMessage: ChatMessage = {
+      id: nextId(),
+      role: "user",
+      content,
+    };
     const updatedMessages = [...messages, userMessage];
     setMessages(updatedMessages);
-    setInput("");
+    if (!overrideText) setInput("");
     setLoading(true);
 
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: updatedMessages }),
+        body: JSON.stringify({
+          messages: updatedMessages.map(({ role, content: text }) => ({
+            role,
+            content: text,
+          })),
+        }),
       });
       const data = (await response.json()) as {
         reply?: string;
@@ -119,13 +199,13 @@ export function AiAssistantWidget() {
 
       setMessages([
         ...updatedMessages,
-        { role: "assistant", content: data.reply },
+        { id: nextId(), role: "assistant", content: data.reply },
       ]);
-    } catch (error) {
-      console.error("Assistant request failed:", error);
+    } catch {
       setMessages([
         ...updatedMessages,
         {
+          id: nextId(),
           role: "assistant",
           content: "Sorry, I couldn't respond right now. Please try again.",
         },
@@ -138,7 +218,11 @@ export function AiAssistantWidget() {
   return (
     <div className="fixed right-5 bottom-5 z-50">
       {open && (
-        <div className="mb-3 flex h-[min(32rem,calc(100vh-7rem))] w-[min(90vw,360px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+        <div
+          role="dialog"
+          aria-label="UrbanMatch AI Housing Assistant"
+          className="mb-3 flex h-[min(34rem,calc(100vh-7rem))] w-[min(92vw,370px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+        >
           <div className="flex items-center justify-between bg-indigo-600 px-4 py-3 text-white">
             <span className="flex items-center gap-2 text-sm font-semibold">
               <Sparkles className="h-4 w-4" /> UrbanMatch Assistant
@@ -147,32 +231,51 @@ export function AiAssistantWidget() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close assistant"
-              className="rounded p-1 hover:bg-white/15"
+              className="rounded p-1 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           <div
-            className="flex-1 space-y-2 overflow-y-auto p-3 text-sm"
+            className="flex-1 space-y-2.5 overflow-y-auto p-3 text-sm"
             aria-live="polite"
           >
-            {messages.map((message, index) => (
+            {messages.map((message) => (
               <div
-                key={`${message.role}-${index}`}
+                key={message.id}
                 className={
                   message.role === "user"
-                    ? "ml-8 rounded-xl bg-indigo-500/10 p-2 text-right"
-                    : "mr-8 rounded-xl bg-muted p-2"
+                    ? "ml-8 rounded-xl bg-indigo-500/10 p-2.5 text-right"
+                    : "mr-8 rounded-xl bg-muted p-2.5"
                 }
               >
                 {message.role === "assistant" ? (
-                  <AssistantMessage content={message.content} />
+                  <AssistantMessage
+                    content={message.content}
+                    messageId={message.id}
+                  />
                 ) : (
                   <p className="whitespace-pre-wrap">{message.content}</p>
                 )}
               </div>
             ))}
+
+            {messages.length === 1 && !loading && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {STARTER_PROMPTS.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => void send(prompt)}
+                    className="rounded-full border border-indigo-500/30 bg-indigo-500/5 px-2.5 py-1 text-[11px] font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/15 transition-colors text-left"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {loading && (
               <p className="mr-8 rounded-xl bg-muted p-2 text-muted-foreground italic">
                 Thinking...
@@ -212,6 +315,7 @@ export function AiAssistantWidget() {
         onClick={() => setOpen((value) => !value)}
         className="h-12 w-12 rounded-full bg-indigo-600 text-white shadow-lg hover:bg-indigo-700"
         aria-label={open ? "Close housing assistant" : "Open housing assistant"}
+        aria-expanded={open}
       >
         {open ? (
           <X className="h-5 w-5" />

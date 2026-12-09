@@ -5,13 +5,19 @@ import { Building2, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { deleteAdminProperty } from "@/api/admin.api";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminPropertiesQuery } from "@/hooks/useQueries";
+import type { PropertyDetails } from "@/interfaces";
 
 export default function AdminPropertiesPage() {
   const queryClient = useQueryClient();
+  const [confirmTarget, setConfirmTarget] = useState<PropertyDetails | null>(
+    null,
+  );
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
 
@@ -20,8 +26,9 @@ export default function AdminPropertiesPage() {
   const properties = data?.data ?? [];
   const totalPages = data?.meta.totalPages ?? 1;
 
-  const removeProperty = (propertyId: string) => {
-    if (!window.confirm("Delete this property permanently?")) return;
+  const handleConfirmDelete = () => {
+    if (!confirmTarget) return;
+    const propertyId = confirmTarget.id;
     setDeletingId(propertyId);
     deleteAdminProperty(propertyId)
       .then((response) => {
@@ -29,8 +36,11 @@ export default function AdminPropertiesPage() {
           toast.error(response.message || "Unable to delete property.");
           return;
         }
-        queryClient.invalidateQueries({ queryKey: ["admin", "properties"] });
+        void queryClient.invalidateQueries({
+          queryKey: ["admin", "properties"],
+        });
         toast.success("Property deleted.");
+        setConfirmTarget(null);
       })
       .catch(() => toast.error("Unable to delete property."))
       .finally(() => setDeletingId(null));
@@ -39,7 +49,7 @@ export default function AdminPropertiesPage() {
   return (
     <section className="mx-auto max-w-7xl space-y-6 px-4 pb-10 sm:px-6 lg:px-8">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
           Admin workspace
         </p>
         <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight">
@@ -129,10 +139,16 @@ export default function AdminPropertiesPage() {
                           {property.city}, {property.country}
                         </td>
                         <td className="px-3 py-4">
-                          {property.owner?.fullName || property.ownerId}
+                          {property.owner?.fullName || "Property Owner"}
                         </td>
                         <td className="px-3 py-4">
-                          {property.isActive ? "Active" : "Inactive"}
+                          <Badge
+                            variant={
+                              property.isActive ? "success" : "secondary"
+                            }
+                          >
+                            {property.isActive ? "Active" : "Inactive"}
+                          </Badge>
                         </td>
                         <td className="px-3 py-4 text-right">
                           <Button
@@ -140,10 +156,10 @@ export default function AdminPropertiesPage() {
                             variant="destructive"
                             size="sm"
                             disabled={deletingId === property.id}
-                            onClick={() => removeProperty(property.id)}
+                            onClick={() => setConfirmTarget(property)}
                           >
                             <Trash2 className="h-4 w-4" />
-                            {deletingId === property.id ? "Deleting" : "Delete"}
+                            Delete
                           </Button>
                         </td>
                       </tr>
@@ -156,28 +172,42 @@ export default function AdminPropertiesPage() {
                   Page {page} of {totalPages}
                 </span>
                 <div className="flex gap-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     disabled={page === 1}
                     onClick={() => setPage((current) => current - 1)}
-                    className="rounded-lg border border-border px-3 py-1.5 disabled:opacity-40"
+                    className="rounded-lg text-xs"
                   >
                     Previous
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     disabled={page >= totalPages}
                     onClick={() => setPage((current) => current + 1)}
-                    className="rounded-lg border border-border px-3 py-1.5 disabled:opacity-40"
+                    className="rounded-lg text-xs"
                   >
                     Next
-                  </button>
+                  </Button>
                 </div>
               </div>
             </>
           )}
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        isOpen={Boolean(confirmTarget)}
+        title="Delete property permanently?"
+        description={`This will permanently remove "${confirmTarget?.title ?? "this property"}" and its room listings from UrbanMatch.`}
+        confirmLabel="Delete Property"
+        isPending={Boolean(deletingId)}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setConfirmTarget(null)}
+      />
     </section>
   );
 }

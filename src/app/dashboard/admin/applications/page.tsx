@@ -1,16 +1,9 @@
 "use client";
 
-import {
-  Calendar,
-  CheckCircle2,
-  ClipboardList,
-  Clock,
-  Filter,
-  Search,
-  XCircle,
-} from "lucide-react";
+import { Calendar, ClipboardList, Search } from "lucide-react";
 import * as React from "react";
 import { toast } from "react-toastify";
+import { getAdminProperties, getAdminUsers } from "@/api/admin.api";
 import { getApplications } from "@/api/applications.api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +11,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Application, ApplicationStatus } from "@/interfaces";
-import { getAuthToken } from "@/lib/auth";
 
 const statusList: Array<"ALL" | ApplicationStatus> = [
   "ALL",
@@ -30,48 +22,90 @@ const statusList: Array<"ALL" | ApplicationStatus> = [
 
 export default function AdminApplicationsPage() {
   const [applications, setApplications] = React.useState<Application[]>([]);
+  const [userNames, setUserNames] = React.useState<Record<string, string>>({});
+  const [roomLabels, setRoomLabels] = React.useState<Record<string, string>>(
+    {},
+  );
   const [loading, setLoading] = React.useState(true);
-  const [statusFilter, setStatusFilter] = React.useState<
-    (typeof statusList)[number]
-  >("ALL");
+  const [statusFilter, setStatusFilter] =
+    React.useState<(typeof statusList)[number]>("ALL");
   const [searchTerm, setSearchTerm] = React.useState("");
   const [page, setPage] = React.useState(1);
   const pageSize = 8;
-  const token = getAuthToken() || undefined;
 
   React.useEffect(() => {
     async function loadData() {
       setLoading(true);
       try {
-        const res = await getApplications({ limit: 100 }, token);
-        if (res.success && res.data?.items) {
-          setApplications(res.data.items);
+        const [appsResult, usersResult, propsResult] = await Promise.allSettled(
+          [
+            getApplications({ limit: 100 }),
+            getAdminUsers({ limit: 100 }),
+            getAdminProperties({ limit: 100 }),
+          ],
+        );
+
+        if (
+          appsResult.status === "fulfilled" &&
+          appsResult.value.success &&
+          appsResult.value.data?.items
+        ) {
+          setApplications(appsResult.value.data.items);
         } else {
-          toast.error(res.message || "Unable to load applications.");
+          toast.error("Unable to load applications.");
         }
-      } catch (err) {
+
+        if (
+          usersResult.status === "fulfilled" &&
+          usersResult.value.success &&
+          usersResult.value.data?.data
+        ) {
+          setUserNames(
+            Object.fromEntries(
+              usersResult.value.data.data.map((u) => [u.id, u.fullName]),
+            ),
+          );
+        }
+
+        if (
+          propsResult.status === "fulfilled" &&
+          propsResult.value.success &&
+          propsResult.value.data?.data
+        ) {
+          const map: Record<string, string> = {};
+          for (const property of propsResult.value.data.data) {
+            for (const room of property.rooms ?? []) {
+              map[room.id] = `${property.title} · ${
+                room.roomNumber ? `Room #${room.roomNumber}` : room.roomType
+              }`;
+            }
+          }
+          setRoomLabels(map);
+        }
+      } catch {
         toast.error("Failed to connect to application records.");
       } finally {
         setLoading(false);
       }
     }
     void loadData();
-  }, [token]);
+  }, []);
 
   const filtered = React.useMemo(() => {
     return applications.filter((app) => {
-      const matchStatus =
-        statusFilter === "ALL" || app.status === statusFilter;
+      const matchStatus = statusFilter === "ALL" || app.status === statusFilter;
+      const tenantName = userNames[app.tenantId] || "";
+      const roomLabel = roomLabels[app.roomId] || "";
+      const query = searchTerm.trim().toLowerCase();
       const matchSearch =
-        !searchTerm.trim() ||
-        app.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        app.roomId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        app.tenantId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (app.message &&
-          app.message.toLowerCase().includes(searchTerm.toLowerCase()));
+        !query ||
+        app.id.toLowerCase().includes(query) ||
+        tenantName.toLowerCase().includes(query) ||
+        roomLabel.toLowerCase().includes(query) ||
+        Boolean(app.message?.toLowerCase().includes(query));
       return matchStatus && matchSearch;
     });
-  }, [applications, statusFilter, searchTerm]);
+  }, [applications, statusFilter, searchTerm, userNames, roomLabels]);
 
   const totalPages = Math.ceil(filtered.length / pageSize) || 1;
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
@@ -111,6 +145,7 @@ export default function AdminApplicationsPage() {
           {statusList.map((st) => (
             <Button
               key={st}
+              type="button"
               size="sm"
               variant={statusFilter === st ? "default" : "outline"}
               onClick={() => {
@@ -125,14 +160,19 @@ export default function AdminApplicationsPage() {
         </div>
 
         <div className="relative w-full sm:w-64">
+          <label htmlFor="admin-apps-search" className="sr-only">
+            Search applications by applicant, property, or message
+          </label>
           <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
+            id="admin-apps-search"
+            aria-label="Search applications by applicant, property, or message"
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
               setPage(1);
             }}
-            placeholder="Search by ID or message..."
+            placeholder="Search applicant, property..."
             className="h-9 pl-9 text-xs rounded-xl"
           />
         </div>
@@ -167,8 +207,8 @@ export default function AdminApplicationsPage() {
               <table className="w-full min-w-[700px] text-left text-xs">
                 <thead className="border-b border-border/80 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   <tr>
-                    <th className="px-3 py-3">Application ID</th>
-                    <th className="px-3 py-3">Room Target</th>
+                    <th className="px-3 py-3">Applicant</th>
+                    <th className="px-3 py-3">Property &amp; Room</th>
                     <th className="px-3 py-3">Move-In Date</th>
                     <th className="px-3 py-3">Tenant Statement</th>
                     <th className="px-3 py-3 text-right">Status</th>
@@ -180,15 +220,20 @@ export default function AdminApplicationsPage() {
                       key={app.id}
                       className="hover:bg-muted/30 transition-colors"
                     >
-                      <td className="px-3 py-3 font-mono text-[11px] font-medium text-foreground">
-                        {app.id.slice(0, 12)}...
+                      <td className="px-3 py-3">
+                        <span className="font-semibold text-foreground block">
+                          {userNames[app.tenantId] ||
+                            `Tenant #${app.tenantId.slice(0, 8)}`}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          Submitted{" "}
+                          {new Date(app.createdAt).toLocaleDateString()}
+                        </span>
                       </td>
                       <td className="px-3 py-3">
-                        <span className="font-semibold text-foreground">
-                          Room #{app.roomId.slice(0, 8)}
-                        </span>
-                        <span className="block text-[10px] text-muted-foreground">
-                          Tenant: {app.tenantId.slice(0, 8)}
+                        <span className="font-medium text-foreground">
+                          {roomLabels[app.roomId] ||
+                            `Room Unit #${app.roomId.slice(0, 8)}`}
                         </span>
                       </td>
                       <td className="px-3 py-3 text-muted-foreground">
@@ -214,7 +259,6 @@ export default function AdminApplicationsPage() {
             </div>
           )}
 
-          {/* Pagination Controls */}
           {totalPages > 1 && (
             <div className="mt-6 flex items-center justify-between border-t border-border/60 pt-4 text-xs text-muted-foreground">
               <span>
@@ -222,6 +266,7 @@ export default function AdminApplicationsPage() {
               </span>
               <div className="flex gap-2">
                 <Button
+                  type="button"
                   size="sm"
                   variant="outline"
                   disabled={page === 1}
@@ -231,6 +276,7 @@ export default function AdminApplicationsPage() {
                   Previous
                 </Button>
                 <Button
+                  type="button"
                   size="sm"
                   variant="outline"
                   disabled={page >= totalPages}

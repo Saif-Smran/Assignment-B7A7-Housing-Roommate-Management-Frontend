@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Tenant Dashboard | UrbanMatch",
+  title: "Tenant Dashboard",
   description:
     "Track your UrbanMatch applications, viewings, maintenance, payments, and profile.",
 };

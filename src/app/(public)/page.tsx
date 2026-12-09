@@ -12,6 +12,7 @@ import { HomeCta } from "@/components/home/home-cta";
 import { HomeFaqSection } from "@/components/home/home-faq-section";
 import { HomeHero } from "@/components/home/home-hero";
 import { PlatformFeaturesSection } from "@/components/home/platform-features-section";
+import { RoommateMatchSection } from "@/components/home/roommate-match-section";
 import { TestimonialsSection } from "@/components/home/testimonials-section";
 import { TopLocationsSection } from "@/components/home/top-locations-section";
 import { PropertyCard } from "@/components/room/property-card";
@@ -20,20 +21,23 @@ import { Button } from "@/components/ui/button";
 import type { PropertyDetails } from "@/interfaces";
 
 export const metadata: Metadata = {
-  title: "UrbanMatch | Premium Housing & Roommate Management Platform",
+  title: {
+    absolute: "UrbanMatch | Verified Housing & Roommate Matching Platform",
+  },
   description:
-    "Find your ideal room, verified apartment, and compatible roommates. Enjoy seamless Stripe checkout, viewing requests, and direct maintenance management.",
+    "Find your ideal room, verified apartment, and compatible roommates. Enjoy seamless Stripe Checkout, viewing requests, and direct maintenance management.",
 };
 
 export default async function HomePage() {
   const res = await getProperties({ limit: 6 });
   const featuredProperties: PropertyDetails[] =
     res.success && res.data?.items ? res.data.items : [];
+  const totalListed = res.data?.pagination?.total;
 
   return (
     <div className="flex flex-col w-full">
-      {/* 1. Hero Section (60-80% viewport height with dynamic Lottie animation) */}
-      <HomeHero />
+      {/* 1. Hero Section with Live Property Showcase */}
+      <HomeHero featuredProperties={featuredProperties} />
 
       {/* 2. Top Locations & Neighborhoods Section */}
       <TopLocationsSection />
@@ -106,13 +110,18 @@ export default async function HomePage() {
       {/* 4. Core Platform Features */}
       <PlatformFeaturesSection />
 
-      {/* 5. Stats Highlight Section */}
+      {/* 5. Roommate Compatibility Quiz & Matching */}
+      <RoommateMatchSection />
+
+      {/* 6. Stats Highlight Section */}
       <section className="py-16 md:py-20 bg-background">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="rounded-3xl border border-border/60 bg-card p-6 text-center space-y-2 hover:border-indigo-500/30 transition-all">
               <span className="font-heading text-4xl sm:text-5xl font-extrabold text-indigo-600 dark:text-indigo-400">
-                500+
+                {typeof totalListed === "number" && totalListed > 0
+                  ? `${totalListed}+`
+                  : "500+"}
               </span>
               <h4 className="text-sm font-bold text-foreground">
                 Verified Listings
@@ -238,7 +247,7 @@ export default async function HomePage() {
                     </h4>
                     <p className="text-xs text-muted-foreground">
                       Once the owner approves, pay security deposit and rent
-                      securely via Stripe test gateway.
+                      securely via Stripe Checkout.
                     </p>
                   </div>
                 </div>

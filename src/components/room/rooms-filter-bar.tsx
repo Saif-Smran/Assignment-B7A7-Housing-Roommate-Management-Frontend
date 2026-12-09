@@ -32,6 +32,7 @@ const CITIES = [
 const PROPERTY_TYPES = [
   "All Types",
   "Apartment",
+  "House",
   "Studio",
   "Shared Flat",
   "Single Room",
@@ -42,6 +43,7 @@ const PROPERTY_TYPES = [
 
 const SORT_OPTIONS = [
   { label: "Newest Listings", sortBy: "createdAt", sortOrder: "desc" },
+  { label: "Best Match %", sortBy: "match", sortOrder: "desc" },
   { label: "Price: Low to High", sortBy: "rentAmount", sortOrder: "asc" },
   { label: "Price: High to Low", sortBy: "rentAmount", sortOrder: "desc" },
   { label: "Alphabetical (A-Z)", sortBy: "title", sortOrder: "asc" },
@@ -138,9 +140,14 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
             onSubmit={handleSearchSubmit}
             className="relative flex-1 flex items-center"
           >
+            <label htmlFor="rooms-keyword-search" className="sr-only">
+              Search listings by neighborhood, street, or keyword
+            </label>
             <Search className="absolute left-3.5 h-4 w-4 text-muted-foreground" />
             <Input
+              id="rooms-keyword-search"
               type="text"
+              aria-label="Search listings by neighborhood, street, or keyword"
               placeholder="Search by neighborhood, street, or keywords (e.g. Dhanmondi, Master Bed)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -248,7 +255,9 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
                     ৳
                   </span>
                   <Input
+                    id="rooms-min-rent"
                     type="number"
+                    aria-label="Minimum monthly rent in BDT"
                     placeholder="Min Rent (e.g. 5000)"
                     value={minRent}
                     onChange={(e) => setMinRent(e.target.value)}
@@ -263,7 +272,9 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
                     ৳
                   </span>
                   <Input
+                    id="rooms-max-rent"
                     type="number"
+                    aria-label="Maximum monthly rent in BDT"
                     placeholder="Max Rent (e.g. 25000)"
                     value={maxRent}
                     onChange={(e) => setMaxRent(e.target.value)}

@@ -11,68 +11,69 @@ export function getDashboardPath(role?: Role | string | null): string {
   }
 }
 
-export function isAuthenticated(): boolean {
-  if (typeof window === "undefined") return false;
-
-  const token =
-    localStorage.getItem("token") ||
-    localStorage.getItem("accessToken") ||
-    localStorage.getItem("authToken");
-
-  if (token && token.trim() !== "") return true;
-
-  const cookies = document.cookie || "";
-  return (
-    cookies.includes("token=") ||
-    cookies.includes("accessToken=") ||
-    cookies.includes("authToken=")
-  );
-}
-
-export function setAuthToken(token: string, user?: unknown): void {
-  if (typeof window === "undefined") return;
-
-  localStorage.setItem("accessToken", token);
-  localStorage.setItem("token", token);
-  localStorage.setItem("authToken", token);
-
-  // Set cookie for 7 days
-  const expires = new Date(Date.now() + 7 * 86400 * 1000).toUTCString();
-  document.cookie = `accessToken=${token}; path=/; expires=${expires}; SameSite=Lax`;
-  document.cookie = `token=${token}; path=/; expires=${expires}; SameSite=Lax`;
-
-  if (user) {
-    localStorage.setItem("user", JSON.stringify(user));
-    const role = (user as { role?: string })?.role;
-    if (role) {
-      document.cookie = `role=${role}; path=/; expires=${expires}; SameSite=Lax`;
-    }
+/**
+ * Allows only single-leading-slash relative paths so redirect parameters
+ * cannot be abused for open redirects (e.g. //evil.com or https://evil.com).
+ */
+export function sanitizeRedirectPath(redirect?: string | null): string | null {
+  if (!redirect || typeof redirect !== "string") return null;
+  const trimmed = redirect.trim();
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("/\\")
+  ) {
+    return null;
   }
 
-  window.dispatchEvent(new Event("auth-state-changed"));
-}
-
-export function getAuthToken(): string | null {
-  if (typeof window === "undefined") return null;
-
-  return (
-    localStorage.getItem("accessToken") ||
-    localStorage.getItem("token") ||
-    localStorage.getItem("authToken")
-  );
-}
-
-export function getStoredUser<T = unknown>(): T | null {
-  if (typeof window === "undefined") return null;
-  const userStr = localStorage.getItem("user");
-  if (!userStr) return null;
   try {
-    return JSON.parse(userStr) as T;
+    const parsed = new URL(trimmed, "http://localhost");
+    if (
+      parsed.origin !== "http://localhost" ||
+      !parsed.pathname.startsWith("/")
+    ) {
+      return null;
+    }
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
   } catch {
     return null;
   }
 }
 
+/**
+ * Legacy compatibility stub — session tokens now live strictly in HttpOnly cookies.
+ * Components should migrate to `useAuth()` during Wave 2.
+ */
+export function isAuthenticated(): boolean {
+  return false;
+}
+
+/**
+ * Legacy compatibility stub — does not store tokens or set client-writable cookies.
+ */
+export function setAuthToken(_token: string, _user?: unknown): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event("auth-state-changed"));
+}
+
+/**
+ * Legacy compatibility stub — tokens are never readable by client JS.
+ */
+export function getAuthToken(): string | null {
+  return null;
+}
+
+/**
+ * Legacy compatibility stub — user profile is fetched via /api/auth/me in AuthProvider.
+ */
+export function getStoredUser<T = unknown>(): T | null {
+  return null;
+}
+
+/**
+ * Clears any legacy browser storage keys and notifies listeners.
+ * Server-side HttpOnly cookies and legacy cookies are cleared by POST /api/auth/logout.
+ */
 export function logoutUser(): void {
   if (typeof window === "undefined") return;
 
@@ -80,11 +81,5 @@ export function logoutUser(): void {
   localStorage.removeItem("accessToken");
   localStorage.removeItem("authToken");
   localStorage.removeItem("user");
-
-  document.cookie =
-    "accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-  document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-  document.cookie = "authToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-  document.cookie = "role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
   window.dispatchEvent(new Event("auth-state-changed"));
 }

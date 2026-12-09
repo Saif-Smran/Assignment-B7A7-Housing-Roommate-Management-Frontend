@@ -11,6 +11,7 @@
 !.yarn/versions
 
 # testing
+coverage/
 /coverage
 
 # next.js
@@ -30,8 +31,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -40,7 +42,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Graphify generated graph artifacts
+# IDE & local AI/assignment artifacts
+.vscode/
 /graphify-out/
-projectCodeBase 
-.vercel
+AGENTS.md
+CLAUDE.md
+projectCodeBase.md
+requirements.md

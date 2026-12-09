@@ -28,7 +28,11 @@ export function PrivateRoute({
       return;
     }
 
-    if (allowedRoles && allowedRoles.length > 0 && role) {
+    if (allowedRoles && allowedRoles.length > 0) {
+      if (!role) {
+        router.replace(redirectTo);
+        return;
+      }
       if (!allowedRoles.includes(role)) {
         router.replace(getDashboardPath(role));
       }
@@ -45,13 +49,10 @@ export function PrivateRoute({
 
   if (!isAuthenticated) return null;
 
-  if (
-    allowedRoles &&
-    allowedRoles.length > 0 &&
-    role &&
-    !allowedRoles.includes(role)
-  ) {
-    return null;
+  if (allowedRoles && allowedRoles.length > 0) {
+    if (!role || !allowedRoles.includes(role)) {
+      return null;
+    }
   }
 
   return <>{children}</>;

@@ -11,13 +11,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getProperties } from "@/api/properties.api";
-import { PropertyCard } from "@/components/room/property-card";
+import { PropertiesExplorer } from "@/components/room/properties-explorer";
 import { RoomsFilterBar } from "@/components/room/rooms-filter-bar";
 import { Button } from "@/components/ui/button";
 import type { PropertyDetails } from "@/interfaces";
 
 export const metadata: Metadata = {
-  title: "Browse Properties & Rooms | UrbanMatch",
+  title: "Browse Properties & Rooms",
   description:
     "Explore verified room listings, shared apartments, student housing, and private studios across Bangladesh. Direct booking and fair utility splits.",
 };
@@ -86,7 +86,9 @@ export default async function PropertiesPage({
   const maxRent = resolvedParams.maxRent
     ? Number(resolvedParams.maxRent)
     : undefined;
-  const sortBy = resolvedParams.sortBy || "createdAt";
+  const requestedSortBy = resolvedParams.sortBy || "createdAt";
+  const backendSortBy =
+    requestedSortBy === "match" ? "createdAt" : requestedSortBy;
   const sortOrder = resolvedParams.sortOrder || "desc";
   const q = resolvedParams.q;
 
@@ -99,7 +101,7 @@ export default async function PropertiesPage({
       propertyType && propertyType !== "All Types" ? propertyType : undefined,
     minRent,
     maxRent,
-    sortBy,
+    sortBy: backendSortBy,
     sortOrder,
     q,
   });
@@ -132,7 +134,7 @@ export default async function PropertiesPage({
       params.set("propertyType", propertyType);
     if (minRent) params.set("minRent", minRent.toString());
     if (maxRent) params.set("maxRent", maxRent.toString());
-    if (sortBy) params.set("sortBy", sortBy);
+    if (requestedSortBy) params.set("sortBy", requestedSortBy);
     if (sortOrder) params.set("sortOrder", sortOrder);
     params.set("page", targetPage.toString());
     return `/properties?${params.toString()}`;
@@ -173,14 +175,13 @@ export default async function PropertiesPage({
           <RoomsFilterBar totalCount={pagination.total} />
         </Suspense>
 
-        {/* Results Grid or Empty State */}
+        {/* Results Grid / Split / Map or Empty State */}
         {properties.length > 0 ? (
           <div className="space-y-8">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {properties.map((property) => (
-                <PropertyCard key={property.id} property={property} />
-              ))}
-            </div>
+            <PropertiesExplorer
+              properties={properties}
+              sortBy={requestedSortBy}
+            />
 
             {/* Pagination Controls */}
             {totalPages > 1 && (

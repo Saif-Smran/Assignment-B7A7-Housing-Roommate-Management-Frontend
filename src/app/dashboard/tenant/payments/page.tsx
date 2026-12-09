@@ -16,23 +16,20 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Application, Payment, PaymentType, Room } from "@/interfaces";
-import { getAuthToken } from "@/lib/auth";
 
 type ApprovedApplication = { application: Application; room: Room };
+
 export default function TenantPaymentsPage() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [approved, setApproved] = useState<ApprovedApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState("");
-  const token = getAuthToken() || undefined;
+
   useEffect(() => {
     async function load() {
       const [paymentsResponse, applicationsResponse] = await Promise.all([
-        getMyPayments(
-          { limit: 100, sortBy: "createdAt", sortOrder: "desc" },
-          token,
-        ),
-        getMyApplications(token),
+        getMyPayments({ limit: 100, sortBy: "createdAt", sortOrder: "desc" }),
+        getMyApplications(),
       ]);
       if (paymentsResponse.success)
         setPayments(paymentsResponse.data?.items ?? []);
@@ -43,7 +40,7 @@ export default function TenantPaymentsPage() {
             .filter((application) => application.status === "APPROVED")
             .map(async (application) => ({
               application,
-              response: await getRoomById(application.roomId, token),
+              response: await getRoomById(application.roomId),
             })),
         );
         setApproved(
@@ -53,15 +50,17 @@ export default function TenantPaymentsPage() {
               : [],
           ),
         );
-      } else
+      } else {
         toast.error(
           applicationsResponse.message ||
             "Unable to load approved applications.",
         );
+      }
       setLoading(false);
     }
     void load();
-  }, [token]);
+  }, []);
+
   async function pay(application: Application, room: Room, type: PaymentType) {
     const amount =
       type === "DEPOSIT"
@@ -70,20 +69,17 @@ export default function TenantPaymentsPage() {
     const key = `${application.id}-${type}`;
     setPaying(key);
     const origin = window.location.origin;
-    const response = await initiatePayment(
-      {
-        applicationId: application.id,
-        amount,
-        paymentType: type,
-        description:
-          type === "DEPOSIT"
-            ? "Security deposit payment via Stripe gateway"
-            : "Monthly rent payment via Stripe gateway",
-        successUrl: `${origin}/payment/success`,
-        cancelUrl: `${origin}/payment/cancel`,
-      },
-      token,
-    );
+    const response = await initiatePayment({
+      applicationId: application.id,
+      amount,
+      paymentType: type,
+      description:
+        type === "DEPOSIT"
+          ? "Security deposit payment via Stripe Checkout"
+          : "Monthly rent payment via Stripe Checkout",
+      successUrl: `${origin}/payment/success`,
+      cancelUrl: `${origin}/payment/cancel`,
+    });
     if (!response.success || !response.data?.checkoutUrl) {
       toast.error(response.message || "Unable to start payment.");
       setPaying("");
@@ -91,6 +87,7 @@ export default function TenantPaymentsPage() {
     }
     window.location.assign(response.data.checkoutUrl);
   }
+
   return (
     <section className={tenantSectionClass}>
       <TenantPageHeader
@@ -121,11 +118,12 @@ export default function TenantPaymentsPage() {
                     >
                       <div>
                         <p className="font-medium">
-                          Room {room.roomNumber || room.id}
+                          {room.roomNumber
+                            ? `Room #${room.roomNumber} (${room.roomType})`
+                            : room.roomType}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          Rent: BDT {room.rentAmount.toLocaleString()} ·
-                          Deposit: BDT{" "}
+                          Rent: ৳{room.rentAmount.toLocaleString()} · Deposit: ৳
                           {(
                             room.securityDeposit ?? room.rentAmount
                           ).toLocaleString()}
@@ -133,6 +131,7 @@ export default function TenantPaymentsPage() {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <Button
+                          type="button"
                           size="sm"
                           disabled={Boolean(paying)}
                           onClick={() => void pay(application, room, "RENT")}
@@ -143,12 +142,15 @@ export default function TenantPaymentsPage() {
                             : "Pay rent"}
                         </Button>
                         <Button
+                          type="button"
                           size="sm"
                           variant="outline"
                           disabled={Boolean(paying)}
                           onClick={() => void pay(application, room, "DEPOSIT")}
                         >
-                          Pay deposit
+                          {paying === `${application.id}-DEPOSIT`
+                            ? "Starting..."
+                            : "Pay deposit"}
                         </Button>
                       </div>
                     </div>
@@ -183,7 +185,7 @@ export default function TenantPaymentsPage() {
                           </td>
                           <td className="p-3">{payment.paymentType}</td>
                           <td className="p-3 font-medium">
-                            {payment.currency} {payment.amount.toLocaleString()}
+                            ৳{payment.amount.toLocaleString()}
                           </td>
                           <td className="p-3">
                             <Badge

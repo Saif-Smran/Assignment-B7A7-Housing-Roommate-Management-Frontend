@@ -8,25 +8,27 @@ import { deleteProperty, getProperties } from "@/api/properties.api";
 import {
   OwnerEmpty,
   OwnerPageHeader,
+  OwnerStatus,
   ownerSectionClass,
 } from "@/components/owner/owner-ui";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import type { PropertyDetails } from "@/interfaces";
-import { getAuthToken } from "@/lib/auth";
 
 export default function OwnerPropertiesPage() {
   const [properties, setProperties] = useState<PropertyDetails[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [confirmTarget, setConfirmTarget] = useState<PropertyDetails | null>(
+    null,
+  );
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     async function loadProperties() {
-      const response = await getProperties(
-        { limit: 100 },
-        getAuthToken() || undefined,
-      );
+      const response = await getProperties({ limit: 100 });
       if (response.success) setProperties(response.data?.items ?? []);
       else toast.error(response.message || "Unable to load properties.");
       setLoading(false);
@@ -44,20 +46,20 @@ export default function OwnerPropertiesPage() {
     [properties, query],
   );
 
-  async function handleDelete(property: PropertyDetails) {
-    if (!window.confirm(`Delete ${property.title}?`)) return;
-    const response = await deleteProperty(
-      property.id,
-      getAuthToken() || undefined,
-    );
+  async function handleConfirmDelete() {
+    if (!confirmTarget) return;
+    setDeleting(true);
+    const response = await deleteProperty(confirmTarget.id);
+    setDeleting(false);
     if (!response.success) {
       toast.error(response.message || "Unable to delete property.");
       return;
     }
     toast.success("Property deleted.");
     setProperties((current) =>
-      current.filter((item) => item.id !== property.id),
+      current.filter((item) => item.id !== confirmTarget.id),
     );
+    setConfirmTarget(null);
   }
 
   return (
@@ -76,8 +78,13 @@ export default function OwnerPropertiesPage() {
       <Card>
         <CardHeader>
           <div className="relative max-w-md">
+            <label htmlFor="owner-properties-search" className="sr-only">
+              Search properties by name or city
+            </label>
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              id="owner-properties-search"
+              aria-label="Search properties by name or city"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search by property or city"
@@ -125,14 +132,17 @@ export default function OwnerPropertiesPage() {
                       </td>
                       <td className="p-3">{property.rooms?.length ?? 0}</td>
                       <td className="p-3">
-                        {property.isActive ? "Active" : "Inactive"}
+                        <OwnerStatus
+                          value={property.isActive ? "ACTIVE" : "INACTIVE"}
+                        />
                       </td>
                       <td className="p-3 text-right">
                         <Button
+                          type="button"
                           variant="destructive"
                           size="icon-sm"
                           aria-label={`Delete ${property.title}`}
-                          onClick={() => void handleDelete(property)}
+                          onClick={() => setConfirmTarget(property)}
                         >
                           <Trash2 />
                         </Button>
@@ -145,6 +155,16 @@ export default function OwnerPropertiesPage() {
           )}
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        isOpen={Boolean(confirmTarget)}
+        title="Delete property?"
+        description={`Are you sure you want to delete "${confirmTarget?.title ?? "this property"}"? This action cannot be undone.`}
+        confirmLabel="Delete Property"
+        isPending={deleting}
+        onConfirm={() => void handleConfirmDelete()}
+        onCancel={() => setConfirmTarget(null)}
+      />
     </section>
   );
 }

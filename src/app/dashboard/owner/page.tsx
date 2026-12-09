@@ -52,7 +52,7 @@ const statDefinitions = [
 ] as const;
 
 function formatAmount(amount: number) {
-  return `BDT ${amount.toLocaleString()}`;
+  return `৳${amount.toLocaleString()}`;
 }
 
 function formatDate(value: string) {
@@ -91,7 +91,7 @@ export default function OwnerDashboardPage() {
     })),
     ...data.payments.map((item) => ({
       id: item.id,
-      label: `Payment ${item.status.toLowerCase()} (${item.currency} ${item.amount.toLocaleString()})`,
+      label: `Payment ${item.status.toLowerCase()} (৳${item.amount.toLocaleString()})`,
       date: item.createdAt,
       icon: Banknote,
     })),

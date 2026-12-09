@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { FaqAccordion } from "@/components/shared/faq-accordion";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions | UrbanMatch",
+  title: "Frequently Asked Questions",
   description:
     "Find answers to common questions about room applications, owner property listings, Stripe payments, and viewing requests on UrbanMatch.",
 };

@@ -1,3 +1,4 @@
+export * from "./admin.api";
 export * from "./applications.api";
 export * from "./auth.api";
 export * from "./client";

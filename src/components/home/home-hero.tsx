@@ -13,12 +13,16 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
-import { HomeHeroIsometric } from "@/components/home/home-hero-isometric";
-import { Badge } from "@/components/ui/badge";
+import { HomeHeroShowcase } from "@/components/home/home-hero-showcase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { PropertyDetails } from "@/interfaces";
 
-export function HomeHero() {
+export function HomeHero({
+  featuredProperties,
+}: {
+  featuredProperties?: PropertyDetails[];
+}) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = React.useState("");
   const [selectedCity, setSelectedCity] = React.useState("");
@@ -45,7 +49,7 @@ export function HomeHero() {
   };
 
   return (
-    <section className="relative overflow-hidden min-h-[55vh] lg:h-[65vh] lg:min-h-[560px] lg:max-h-[680px] flex items-center justify-center bg-gradient-to-b from-indigo-50/50 via-background to-background dark:from-indigo-950/20 py-8 lg:py-0">
+    <section className="relative overflow-x-clip min-h-[540px] flex items-center justify-center bg-gradient-to-b from-indigo-50/50 via-background to-background dark:from-indigo-950/20 py-12 lg:py-16">
       {/* Decorative Glow Elements */}
       <div className="absolute top-1/3 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[350px] bg-gradient-to-tr from-indigo-500/15 to-purple-500/15 blur-[120px] rounded-full pointer-events-none" />
       <div className="absolute bottom-10 right-1/4 w-[400px] h-[300px] bg-gradient-to-bl from-pink-500/10 to-indigo-500/10 blur-[100px] rounded-full pointer-events-none" />
@@ -55,15 +59,9 @@ export function HomeHero() {
           {/* Left Column: Headlines & High-Velocity Search */}
           <div className="lg:col-span-7 flex flex-col space-y-4 sm:space-y-5 text-left">
             {/* Top Pill Announcement */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 backdrop-blur-md shadow-sm w-fit">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 backdrop-blur-md shadow-sm w-fit">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Next-Gen Housing & Roommate Matching</span>
-              <Badge
-                variant="accent"
-                className="text-[9px] uppercase px-1.5 py-0"
-              >
-                Live API
-              </Badge>
+              <span>Verified Housing & Roommate Matching</span>
             </div>
 
             {/* Main Headline */}
@@ -77,14 +75,14 @@ export function HomeHero() {
             {/* Subtitle */}
             <p className="text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed">
               Search verified rental apartments, master bedrooms, and shared
-              flats across Dhaka and top cities with instant Stripe checkout &
-              maintenance tracking.
+              flats across Bangladesh&apos;s top cities with Stripe Checkout &
+              direct maintenance tracking.
             </p>
 
             {/* Search Container Form */}
             <form
               onSubmit={handleSearch}
-              className="p-2.5 sm:p-3 rounded-2xl sm:rounded-3xl border border-border/70 bg-card/80 backdrop-blur-2xl shadow-xl shadow-indigo-500/5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-left"
+              className="p-2.5 sm:p-3 rounded-2xl sm:rounded-3xl border border-border/70 bg-card/85 backdrop-blur-2xl shadow-xl shadow-indigo-500/5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-left"
             >
               {/* Field 1: Keyword */}
               <div className="flex flex-col gap-0.5 px-2 py-1 border-b sm:border-b-0 sm:border-r border-border/50">
@@ -100,7 +98,7 @@ export function HomeHero() {
                   placeholder="e.g. Dhanmondi"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-7 border-none bg-transparent p-0 text-xs focus-visible:ring-0 placeholder:text-muted-foreground/60 shadow-none"
+                  className="h-7 border-none bg-transparent px-1 text-xs focus-visible:ring-2 focus-visible:ring-indigo-500/70 placeholder:text-muted-foreground/60 shadow-none"
                 />
               </div>
 
@@ -116,7 +114,7 @@ export function HomeHero() {
                   id="hero-city"
                   value={selectedCity}
                   onChange={(e) => setSelectedCity(e.target.value)}
-                  className="h-7 bg-transparent text-xs text-foreground focus:outline-none cursor-pointer"
+                  className="h-7 rounded-md bg-transparent px-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/70 cursor-pointer"
                 >
                   <option value="" className="bg-background text-foreground">
                     All Cities
@@ -128,10 +126,10 @@ export function HomeHero() {
                     Dhaka
                   </option>
                   <option
-                    value="Chittagong"
+                    value="Chattogram"
                     className="bg-background text-foreground"
                   >
-                    Chittagong
+                    Chattogram
                   </option>
                   <option
                     value="Sylhet"
@@ -160,7 +158,7 @@ export function HomeHero() {
                   id="hero-type"
                   value={selectedType}
                   onChange={(e) => setSelectedType(e.target.value)}
-                  className="h-7 bg-transparent text-xs text-foreground focus:outline-none cursor-pointer"
+                  className="h-7 rounded-md bg-transparent px-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/70 cursor-pointer"
                 >
                   <option value="" className="bg-background text-foreground">
                     All Types
@@ -183,6 +181,18 @@ export function HomeHero() {
                   >
                     Studio
                   </option>
+                  <option
+                    value="Shared Flat"
+                    className="bg-background text-foreground"
+                  >
+                    Shared Flat
+                  </option>
+                  <option
+                    value="Hostel"
+                    className="bg-background text-foreground"
+                  >
+                    Hostel
+                  </option>
                 </select>
               </div>
 
@@ -198,7 +208,7 @@ export function HomeHero() {
                   id="hero-budget"
                   value={rentBudget}
                   onChange={(e) => setRentBudget(e.target.value)}
-                  className="h-7 bg-transparent text-xs text-foreground focus:outline-none cursor-pointer"
+                  className="h-7 rounded-md bg-transparent px-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/70 cursor-pointer"
                 >
                   <option value="" className="bg-background text-foreground">
                     Any Budget
@@ -242,11 +252,11 @@ export function HomeHero() {
                 Popular:
               </span>
               {[
-                "Master Bedroom",
                 "Dhanmondi",
+                "Gulshan",
+                "Banani",
                 "Uttara",
                 "Mirpur",
-                "Studio",
                 "Bashundhara",
               ].map((tag) => (
                 <button
@@ -256,7 +266,7 @@ export function HomeHero() {
                     setSearchQuery(tag);
                     router.push(`/properties?q=${encodeURIComponent(tag)}`);
                   }}
-                  className="rounded-full bg-muted/60 border border-border/50 px-2.5 py-0.5 text-[11px] hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+                  className="rounded-full bg-muted/60 border border-border/50 px-2.5 py-0.5 text-[11px] hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                 >
                   {tag}
                 </button>
@@ -323,9 +333,9 @@ export function HomeHero() {
             </div>
           </div>
 
-          {/* Right Column: 3D Isometric Architecture & Roommate Match Radar */}
+          {/* Right Column: Live Featured Property Showcase */}
           <div className="lg:col-span-5 flex items-center justify-center">
-            <HomeHeroIsometric />
+            <HomeHeroShowcase properties={featuredProperties} />
           </div>
         </div>
       </div>

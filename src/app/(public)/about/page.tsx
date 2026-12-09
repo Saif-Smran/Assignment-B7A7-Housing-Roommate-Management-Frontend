@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "About Us | UrbanMatch Housing & Roommate Platform",
+  title: "About Us",
   description:
     "Learn about UrbanMatch's mission to modernize shared housing, verified listings, and secure roommate connections across Bangladesh.",
 };
@@ -56,9 +56,9 @@ export default function AboutPage() {
         "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80",
     },
     {
-      name: "Tanvir Ahmed",
+      name: "Mahmudul Hasan",
       role: "Director of Property Operations",
-      bio: "Partnering with landlords and property management teams across Dhaka, Chittagong, and Sylhet.",
+      bio: "Partnering with landlords and property management teams across Dhaka, Chattogram, and Sylhet.",
       image:
         "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
     },

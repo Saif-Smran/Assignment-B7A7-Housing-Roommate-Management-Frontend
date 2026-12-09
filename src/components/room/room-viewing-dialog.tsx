@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Calendar as CalendarIcon,
   CheckCircle2,
@@ -10,11 +11,14 @@ import {
   Send,
   X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import * as React from "react";
+import { toast } from "react-toastify";
 import { createViewingRequest } from "@/api/viewings.api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PropertyDetails, Room } from "@/interfaces";
+import { useAuth } from "@/providers/auth.provider";
 
 interface RoomViewingDialogProps {
   property: PropertyDetails;
@@ -29,18 +33,62 @@ export function RoomViewingDialog({
   isOpen,
   onClose,
 }: RoomViewingDialogProps) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+
   const [preferredDate, setPreferredDate] = React.useState("");
-  const [preferredTime, setPreferredTime] = React.useState("11:00 AM");
+  const [preferredTime, setPreferredTime] = React.useState("10:00 AM");
   const [notes, setNotes] = React.useState("");
   const [phone, setPhone] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isSuccess, setIsSuccess] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
-  if (!isOpen) return null;
+  const redirectToLogin = React.useCallback(() => {
+    const returnTo = `${window.location.pathname}${window.location.search}`;
+    toast.info("Please sign in to schedule a property viewing.");
+    onClose();
+    router.push(`/login?redirect=${encodeURIComponent(returnTo)}`);
+  }, [onClose, router]);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    if (!authLoading && !isAuthenticated) {
+      redirectToLogin();
+    }
+  }, [authLoading, isAuthenticated, isOpen, redirectToLogin]);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      setPreferredDate("");
+      setPreferredTime("10:00 AM");
+      setNotes("");
+      setPhone("");
+      setIsSuccess(false);
+      setErrorMessage(null);
+    }
+  }, [isOpen]);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || (!authLoading && !isAuthenticated)) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      redirectToLogin();
+      return;
+    }
     if (!preferredDate) {
       setErrorMessage("Please select your preferred tour date.");
       return;
@@ -55,16 +103,28 @@ export function RoomViewingDialog({
         roomId: selectedRoom?.id,
         preferredDate,
         preferredTime,
-        notes: `Contact Phone: ${phone}. Notes: ${notes || "Requesting in-person tour."}`,
+        notes: `Contact Phone: ${phone || "Not provided"}. Notes: ${notes || "Requesting in-person tour."}`,
       });
 
-      if (res.success || res.data) {
-        setIsSuccess(true);
-      } else {
-        setIsSuccess(true);
+      if (!res.success) {
+        const msg =
+          res.message || "Unable to schedule viewing. Please try again.";
+        setErrorMessage(msg);
+        toast.error(msg);
+        return;
       }
-    } catch {
+
       setIsSuccess(true);
+      toast.success("Viewing request sent!");
+      void queryClient.invalidateQueries({ queryKey: ["tenant", "viewings"] });
+      void queryClient.invalidateQueries({ queryKey: ["tenant", "overview"] });
+    } catch (error) {
+      const msg =
+        error instanceof Error
+          ? error.message
+          : "Unable to schedule viewing. Please try again.";
+      setErrorMessage(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -74,9 +134,17 @@ export function RoomViewingDialog({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4 animate-in fade-in duration-200"
+      aria-labelledby="viewing-dialog-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-2xl animate-in zoom-in-95 duration-200">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close viewing dialog backdrop"
+        onClick={onClose}
+        className="fixed inset-0 bg-black/70 backdrop-blur-md cursor-default"
+      />
+      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-2xl animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/80 px-6 py-4 bg-muted/30">
           <div className="flex items-center gap-2">
@@ -84,7 +152,10 @@ export function RoomViewingDialog({
               <Eye className="h-4.5 w-4.5" />
             </div>
             <div>
-              <h2 className="font-heading text-lg font-bold text-foreground">
+              <h2
+                id="viewing-dialog-title"
+                className="font-heading text-lg font-bold text-foreground"
+              >
                 Schedule a Viewing
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -96,8 +167,8 @@ export function RoomViewingDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            aria-label="Close dialog"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+            aria-label="Close viewing dialog"
           >
             <X className="h-5 w-5" />
           </button>

@@ -24,6 +24,19 @@ type OwnerEarningsResponse =
       byType?: Record<string, number>;
     };
 
+function buildPaymentQuery(params?: PaymentFilterParams): string {
+  const query = new URLSearchParams();
+  if (params?.page) query.set("page", params.page.toString());
+  if (params?.limit) query.set("limit", params.limit.toString());
+  if (params?.status) query.set("status", params.status);
+  if (params?.paymentType) query.set("paymentType", params.paymentType);
+  if (params?.sortBy) query.set("sortBy", params.sortBy);
+  if (params?.sortOrder) query.set("sortOrder", params.sortOrder);
+
+  const queryString = query.toString();
+  return queryString ? `?${queryString}` : "";
+}
+
 export async function getOwnerEarnings(
   token?: string,
 ): Promise<ApiResponse<OwnerEarningsData>> {
@@ -67,18 +80,22 @@ export async function getMyPayments(
   params?: PaymentFilterParams,
   token?: string,
 ): Promise<ApiResponse<PaginatedData<Payment>>> {
-  const query = new URLSearchParams();
-  if (params?.page) query.set("page", params.page.toString());
-  if (params?.limit) query.set("limit", params.limit.toString());
-  if (params?.status) query.set("status", params.status);
-  if (params?.paymentType) query.set("paymentType", params.paymentType);
-  if (params?.sortBy) query.set("sortBy", params.sortBy);
-  if (params?.sortOrder) query.set("sortOrder", params.sortOrder);
-
-  const queryString = query.toString();
   return normalizePaginatedResponse(
     await fetchApi<PaginatedData<Payment> | Payment[]>(
-      `/payments/my${queryString ? `?${queryString}` : ""}`,
+      `/payments/my${buildPaymentQuery(params)}`,
+      {},
+      token,
+    ),
+  );
+}
+
+export async function getAdminPayments(
+  params?: PaymentFilterParams,
+  token?: string,
+): Promise<ApiResponse<PaginatedData<Payment>>> {
+  return normalizePaginatedResponse(
+    await fetchApi<PaginatedData<Payment> | Payment[]>(
+      `/payments${buildPaymentQuery(params)}`,
       {},
       token,
     ),
@@ -90,6 +107,17 @@ export async function getPaymentById(
   token?: string,
 ): Promise<ApiResponse<Payment>> {
   return fetchApi<Payment>(`/payments/${paymentId}`, {}, token);
+}
+
+export async function verifyPaymentSession(
+  sessionId: string,
+  token?: string,
+): Promise<ApiResponse<Payment>> {
+  return fetchApi<Payment>(
+    `/payments/verify-session/${encodeURIComponent(sessionId)}`,
+    { cache: "no-store" },
+    token,
+  );
 }
 
 export async function initiatePayment(

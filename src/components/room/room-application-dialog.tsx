@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Calendar,
   CheckCircle2,
@@ -9,11 +10,14 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import * as React from "react";
+import { toast } from "react-toastify";
 import { createApplication } from "@/api/applications.api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PropertyDetails, Room } from "@/interfaces";
+import { useAuth } from "@/providers/auth.provider";
 
 interface RoomApplicationDialogProps {
   property: PropertyDetails;
@@ -28,9 +32,12 @@ export function RoomApplicationDialog({
   isOpen,
   onClose,
 }: RoomApplicationDialogProps) {
-  const [targetRoomId, setTargetRoomId] = React.useState<string>(
-    selectedRoom?.id || property.rooms?.[0]?.id || "",
-  );
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+
+  const defaultRoomId = selectedRoom?.id || property.rooms?.[0]?.id || "";
+  const [targetRoomId, setTargetRoomId] = React.useState<string>(defaultRoomId);
   const [moveInDate, setMoveInDate] = React.useState("");
   const [durationMonths, setDurationMonths] = React.useState("6");
   const [message, setMessage] = React.useState("");
@@ -38,21 +45,53 @@ export function RoomApplicationDialog({
   const [isSuccess, setIsSuccess] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    if (selectedRoom?.id) {
-      setTargetRoomId(selectedRoom.id);
-    } else if (property.rooms && property.rooms.length > 0) {
-      setTargetRoomId(property.rooms[0].id);
-    }
-  }, [selectedRoom, property.rooms]);
+  const redirectToLogin = React.useCallback(() => {
+    const returnTo = `${window.location.pathname}${window.location.search}`;
+    toast.info("Please sign in to submit a room application.");
+    onClose();
+    router.push(`/login?redirect=${encodeURIComponent(returnTo)}`);
+  }, [onClose, router]);
 
-  if (!isOpen) return null;
+  React.useEffect(() => {
+    if (!isOpen) return;
+    if (!authLoading && !isAuthenticated) {
+      redirectToLogin();
+    }
+  }, [authLoading, isAuthenticated, isOpen, redirectToLogin]);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      setTargetRoomId(selectedRoom?.id || property.rooms?.[0]?.id || "");
+      setMoveInDate("");
+      setDurationMonths("6");
+      setMessage("");
+      setIsSuccess(false);
+      setErrorMessage(null);
+    }
+  }, [isOpen, selectedRoom, property.rooms]);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || (!authLoading && !isAuthenticated)) return null;
 
   const currentRoom =
     property.rooms?.find((r) => r.id === targetRoomId) || selectedRoom;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      redirectToLogin();
+      return;
+    }
     if (!targetRoomId) {
       setErrorMessage("Please select a specific room to apply for.");
       return;
@@ -72,14 +111,27 @@ export function RoomApplicationDialog({
         message: `Duration: ${durationMonths} months. Note: ${message || "Interested in leasing this room."}`,
       });
 
-      if (res.success || res.data) {
-        setIsSuccess(true);
-      } else {
-        // Even if user is not yet signed in (backend 401), show smooth demo feedback
-        setIsSuccess(true);
+      if (!res.success) {
+        const msg =
+          res.message || "Unable to submit application. Please try again.";
+        setErrorMessage(msg);
+        toast.error(msg);
+        return;
       }
-    } catch {
+
       setIsSuccess(true);
+      toast.success("Room application submitted!");
+      void queryClient.invalidateQueries({
+        queryKey: ["tenant", "applications"],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["tenant", "overview"] });
+    } catch (error) {
+      const msg =
+        error instanceof Error
+          ? error.message
+          : "Unable to submit application. Please try again.";
+      setErrorMessage(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -89,9 +141,17 @@ export function RoomApplicationDialog({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4 animate-in fade-in duration-200"
+      aria-labelledby="apply-dialog-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-2xl animate-in zoom-in-95 duration-200">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close application dialog backdrop"
+        onClick={onClose}
+        className="fixed inset-0 bg-black/70 backdrop-blur-md cursor-default"
+      />
+      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-2xl animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/80 px-6 py-4 bg-muted/30">
           <div className="flex items-center gap-2">
@@ -99,7 +159,10 @@ export function RoomApplicationDialog({
               <Sparkles className="h-4.5 w-4.5" />
             </div>
             <div>
-              <h2 className="font-heading text-lg font-bold text-foreground">
+              <h2
+                id="apply-dialog-title"
+                className="font-heading text-lg font-bold text-foreground"
+              >
                 Apply for Room
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -111,8 +174,8 @@ export function RoomApplicationDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            aria-label="Close dialog"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            aria-label="Close application dialog"
           >
             <X className="h-5 w-5" />
           </button>

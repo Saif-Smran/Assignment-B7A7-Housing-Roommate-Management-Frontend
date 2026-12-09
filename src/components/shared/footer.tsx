@@ -4,8 +4,6 @@ import {
   ArrowRight,
   Building2,
   Check,
-  Code2,
-  Globe,
   Heart,
   Loader2,
   Mail,
@@ -189,8 +187,13 @@ export function Footer() {
             </p>
             <form onSubmit={handleSubscribe} className="flex flex-col gap-2">
               <div className="flex gap-1.5">
+                <label htmlFor="footer-newsletter-email" className="sr-only">
+                  Email address for housing alerts
+                </label>
                 <Input
+                  id="footer-newsletter-email"
                   type="email"
+                  aria-label="Email address for housing alerts"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
@@ -200,6 +203,7 @@ export function Footer() {
                 <Button
                   type="submit"
                   size="sm"
+                  aria-label="Subscribe to housing alerts"
                   disabled={loading || subscribed}
                   className="h-9 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shrink-0"
                 >
@@ -226,7 +230,7 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
-                <span>support@urbanmatch-b7a6.app</span>
+                <span>support@urbanmatch.app</span>
               </div>
             </div>
           </div>
@@ -235,10 +239,9 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <p className="flex items-center gap-1 text-center sm:text-left">
-            © {new Date().getFullYear()} UrbanMatch Platform (B7A6 Assignment).
-            Built with{" "}
+            © {new Date().getFullYear()} UrbanMatch Housing Inc. Crafted with{" "}
             <Heart className="h-3.5 w-3.5 text-rose-500 fill-rose-500 inline" />{" "}
-            using Next.js & Tailwind CSS.
+            for safer urban living.
           </p>
 
           <div className="flex items-center gap-4">
@@ -249,31 +252,17 @@ export function Footer() {
               Terms & Privacy
             </Link>
             <Link
+              href="/faq"
+              className="hover:text-foreground transition-colors"
+            >
+              FAQ
+            </Link>
+            <Link
               href="/contact"
               className="hover:text-foreground transition-colors"
             >
               Help Desk
             </Link>
-            <div className="flex items-center gap-2.5 pl-2 border-l border-border">
-              <a
-                href="https://github.com/Saif-Smran/Assignment-B7A6-Housing-Roommate-Management-backend"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-foreground transition-colors p-1 rounded-full hover:bg-muted"
-                aria-label="GitHub Repository"
-              >
-                <Code2 className="h-4 w-4" />
-              </a>
-              <a
-                href="https://b7-a6.vercel.app/api"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-foreground transition-colors p-1 rounded-full hover:bg-muted"
-                aria-label="API Endpoint"
-              >
-                <Globe className="h-4 w-4" />
-              </a>
-            </div>
           </div>
         </div>
       </div>

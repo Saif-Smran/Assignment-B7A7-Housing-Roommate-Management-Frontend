@@ -14,11 +14,16 @@ import {
   OwnerStatus,
   ownerSectionClass,
 } from "@/components/owner/owner-ui";
+import { PropertyImageUploader } from "@/components/owner/property-image-uploader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { PropertyDetails, Room } from "@/interfaces";
-import { getAuthToken } from "@/lib/auth";
+
+type RoomDateMap = Record<
+  string,
+  { availableFrom: string; availableTo: string }
+>;
 
 export default function OwnerPropertyDetailsPage({
   params,
@@ -27,13 +32,16 @@ export default function OwnerPropertyDetailsPage({
 }) {
   const [property, setProperty] = useState<PropertyDetails | null>(null);
   const [rooms, setRooms] = useState<Room[]>([]);
+  const [roomDates, setRoomDates] = useState<RoomDateMap>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingRoomId, setSavingRoomId] = useState<string | null>(null);
   const [id, setId] = useState("");
 
   useEffect(() => {
     void params.then((value) => setId(value.id));
   }, [params]);
+
   useEffect(() => {
     if (!id) return;
     Promise.all([getPropertyById(id), getRoomsByPropertyId(id)]).then(
@@ -41,8 +49,23 @@ export default function OwnerPropertyDetailsPage({
         if (propertyResponse.success) setProperty(propertyResponse.data);
         else
           toast.error(propertyResponse.message || "Unable to load property.");
-        if (roomResponse.success) setRooms(roomResponse.data ?? []);
-        else toast.error(roomResponse.message || "Unable to load rooms.");
+        if (roomResponse.success) {
+          const loadedRooms = roomResponse.data ?? [];
+          setRooms(loadedRooms);
+          setRoomDates(
+            Object.fromEntries(
+              loadedRooms.map((room) => [
+                room.id,
+                {
+                  availableFrom: room.availableFrom?.slice(0, 10) ?? "",
+                  availableTo: room.availableTo?.slice(0, 10) ?? "",
+                },
+              ]),
+            ),
+          );
+        } else {
+          toast.error(roomResponse.message || "Unable to load rooms.");
+        }
         setLoading(false);
       },
     );
@@ -53,32 +76,29 @@ export default function OwnerPropertyDetailsPage({
     if (!property) return;
     setSaving(true);
     const form = new FormData(event.currentTarget);
-    const response = await updateProperty(
-      property.id,
-      {
-        title: String(form.get("title")),
-        description: String(form.get("description")),
-        address: String(form.get("address")),
-        city: String(form.get("city")),
-        state: String(form.get("state")),
-        country: String(form.get("country")),
-        zipCode: String(form.get("zipCode")),
-      },
-      getAuthToken() || undefined,
-    );
+    const response = await updateProperty(property.id, {
+      title: String(form.get("title")),
+      description: String(form.get("description")),
+      address: String(form.get("address")),
+      city: String(form.get("city")),
+      state: String(form.get("state")),
+      country: String(form.get("country")),
+      zipCode: String(form.get("zipCode")),
+    });
     if (response.success && response.data) {
-      setProperty(response.data);
+      setProperty((prev) => ({
+        ...response.data,
+        images: response.data.images ?? prev?.images,
+      }));
       toast.success("Property updated.");
     } else toast.error(response.message || "Unable to update property.");
     setSaving(false);
   }
 
   async function toggleRoom(room: Room) {
-    const response = await updateRoom(
-      room.id,
-      { isAvailable: !room.isAvailable },
-      getAuthToken() || undefined,
-    );
+    const response = await updateRoom(room.id, {
+      isAvailable: !room.isAvailable,
+    });
     if (!response.success) {
       toast.error(response.message || "Unable to update room.");
       return;
@@ -90,22 +110,18 @@ export default function OwnerPropertyDetailsPage({
           : item,
       ),
     );
+    toast.success("Room status updated.");
   }
 
-  async function saveAvailability(
-    room: Room,
-    availableFrom: string,
-    availableTo: string,
-  ) {
-    const response = await updateRoomAvailability(
-      room.id,
-      {
-        availableFrom: availableFrom || null,
-        availableTo: availableTo || null,
-        isAvailable: room.isAvailable,
-      },
-      getAuthToken() || undefined,
-    );
+  async function saveAvailability(room: Room) {
+    const dates = roomDates[room.id] ?? { availableFrom: "", availableTo: "" };
+    setSavingRoomId(room.id);
+    const response = await updateRoomAvailability(room.id, {
+      availableFrom: dates.availableFrom || null,
+      availableTo: dates.availableTo || null,
+      isAvailable: room.isAvailable,
+    });
+    setSavingRoomId(null);
     if (!response.success)
       toast.error(response.message || "Unable to update availability.");
     else toast.success("Room availability updated.");
@@ -130,6 +146,20 @@ export default function OwnerPropertyDetailsPage({
         title={property.title}
         description={`${property.city}, ${property.country}`}
       />
+      <Card>
+        <CardHeader>
+          <CardTitle>Property photos</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <PropertyImageUploader
+            propertyId={property.id}
+            existingImages={property.images ?? []}
+            onExistingImagesChange={(images) =>
+              setProperty((prev) => (prev ? { ...prev, images } : prev))
+            }
+          />
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader>
           <CardTitle>Property details</CardTitle>
@@ -189,76 +219,89 @@ export default function OwnerPropertyDetailsPage({
               No rooms have been added to this property.
             </p>
           ) : (
-            rooms.map((room) => (
-              <div key={room.id} className="rounded-lg border p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="font-medium">
-                      Room {room.roomNumber || "Unnamed"}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {room.roomType} · BDT {room.rentAmount.toLocaleString()} ·
-                      capacity {room.capacity}
-                    </p>
+            rooms.map((room) => {
+              const dates = roomDates[room.id] ?? {
+                availableFrom: "",
+                availableTo: "",
+              };
+              return (
+                <div key={room.id} className="rounded-lg border p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="font-medium">
+                        Room {room.roomNumber || "Unnamed"}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {room.roomType} · ৳{room.rentAmount.toLocaleString()} ·
+                        capacity {room.capacity}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <OwnerStatus
+                        value={room.isAvailable ? "AVAILABLE" : "UNAVAILABLE"}
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void toggleRoom(room)}
+                      >
+                        <ToggleLeft /> Toggle
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <OwnerStatus
-                      value={room.isAvailable ? "AVAILABLE" : "UNAVAILABLE"}
-                    />
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => void toggleRoom(room)}
+                  <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                    <label
+                      htmlFor={`from-${room.id}`}
+                      className="space-y-1 text-xs"
                     >
-                      <ToggleLeft /> Toggle
+                      <span>Available from</span>
+                      <Input
+                        type="date"
+                        id={`from-${room.id}`}
+                        value={dates.availableFrom}
+                        onChange={(event) =>
+                          setRoomDates((prev) => ({
+                            ...prev,
+                            [room.id]: {
+                              ...dates,
+                              availableFrom: event.target.value,
+                            },
+                          }))
+                        }
+                      />
+                    </label>
+                    <label
+                      htmlFor={`to-${room.id}`}
+                      className="space-y-1 text-xs"
+                    >
+                      <span>Available to</span>
+                      <Input
+                        type="date"
+                        id={`to-${room.id}`}
+                        value={dates.availableTo}
+                        onChange={(event) =>
+                          setRoomDates((prev) => ({
+                            ...prev,
+                            [room.id]: {
+                              ...dates,
+                              availableTo: event.target.value,
+                            },
+                          }))
+                        }
+                      />
+                    </label>
+                    <Button
+                      className="self-end"
+                      variant="outline"
+                      disabled={savingRoomId === room.id}
+                      onClick={() => void saveAvailability(room)}
+                    >
+                      {savingRoomId === room.id ? "Saving..." : "Save dates"}
                     </Button>
                   </div>
                 </div>
-                <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-                  <label
-                    htmlFor={`from-${room.id}`}
-                    className="space-y-1 text-xs"
-                  >
-                    <span>Available from</span>
-                    <Input
-                      type="date"
-                      defaultValue={room.availableFrom?.slice(0, 10) ?? ""}
-                      id={`from-${room.id}`}
-                    />
-                  </label>
-                  <label
-                    htmlFor={`to-${room.id}`}
-                    className="space-y-1 text-xs"
-                  >
-                    <span>Available to</span>
-                    <Input
-                      type="date"
-                      defaultValue={room.availableTo?.slice(0, 10) ?? ""}
-                      id={`to-${room.id}`}
-                    />
-                  </label>
-                  <Button
-                    className="self-end"
-                    variant="outline"
-                    onClick={() => {
-                      const from = (
-                        document.getElementById(
-                          `from-${room.id}`,
-                        ) as HTMLInputElement
-                      ).value;
-                      const to = (
-                        document.getElementById(
-                          `to-${room.id}`,
-                        ) as HTMLInputElement
-                      ).value;
-                      void saveAvailability(room, from, to);
-                    }}
-                  >
-                    Save dates
-                  </Button>
-                </div>
-              </div>
-            ))
+              );
+            })
           )}
         </CardContent>
       </Card>

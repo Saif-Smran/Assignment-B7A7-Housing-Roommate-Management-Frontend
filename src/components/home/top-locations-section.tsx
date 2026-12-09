@@ -5,29 +5,43 @@ import { Badge } from "@/components/ui/badge";
 const locations = [
   {
     name: "Dhanmondi",
+    query: "Dhanmondi",
     city: "Dhaka",
     description: "Universities, cafes & lakeside living",
-    roomsCount: "140+ Rooms",
+    roomsCount: "Verified Listings",
     startingPrice: "৳11,500/mo",
     tag: "Student & Tech Hub",
     gradient: "from-blue-600/15 via-indigo-600/10 to-transparent",
     borderGlow: "hover:border-indigo-500/50",
   },
   {
-    name: "Gulshan & Banani",
+    name: "Gulshan",
+    query: "Gulshan",
     city: "Dhaka",
-    description: "Corporate executives & luxury suites",
-    roomsCount: "85+ Rooms",
+    description: "Corporate executives & premium suites",
+    roomsCount: "Verified Listings",
     startingPrice: "৳22,000/mo",
-    tag: "High-End Living",
+    tag: "Executive Living",
     gradient: "from-purple-600/15 via-pink-600/10 to-transparent",
     borderGlow: "hover:border-purple-500/50",
   },
   {
+    name: "Banani",
+    query: "Banani",
+    city: "Dhaka",
+    description: "Vibrant dining, startups & shared flats",
+    roomsCount: "Verified Listings",
+    startingPrice: "৳18,000/mo",
+    tag: "Central Lifestyle",
+    gradient: "from-rose-600/15 via-amber-600/10 to-transparent",
+    borderGlow: "hover:border-rose-500/50",
+  },
+  {
     name: "Uttara",
+    query: "Uttara",
     city: "Dhaka",
     description: "Quiet sectors with direct metro connectivity",
-    roomsCount: "110+ Rooms",
+    roomsCount: "Verified Listings",
     startingPrice: "৳9,500/mo",
     tag: "Metro Connected",
     gradient: "from-emerald-600/15 via-teal-600/10 to-transparent",
@@ -35,9 +49,10 @@ const locations = [
   },
   {
     name: "Bashundhara R/A",
+    query: "Bashundhara",
     city: "Dhaka",
     description: "Gated community beside NSU & IUB",
-    roomsCount: "95+ Rooms",
+    roomsCount: "Verified Listings",
     startingPrice: "৳12,000/mo",
     tag: "Gated Community",
     gradient: "from-amber-600/15 via-orange-600/10 to-transparent",
@@ -45,23 +60,14 @@ const locations = [
   },
   {
     name: "Mirpur",
+    query: "Mirpur",
     city: "Dhaka",
     description: "Affordable master bedrooms & transit access",
-    roomsCount: "160+ Rooms",
+    roomsCount: "Verified Listings",
     startingPrice: "৳7,500/mo",
     tag: "Best Value",
     gradient: "from-cyan-600/15 via-blue-600/10 to-transparent",
     borderGlow: "hover:border-cyan-500/50",
-  },
-  {
-    name: "Mohakhali & DOHS",
-    city: "Dhaka",
-    description: "Peaceful army defense sectors & central hub",
-    roomsCount: "60+ Rooms",
-    startingPrice: "৳16,000/mo",
-    tag: "24/7 Security",
-    gradient: "from-violet-600/15 via-purple-600/10 to-transparent",
-    borderGlow: "hover:border-violet-500/50",
   },
 ];
 
@@ -89,7 +95,7 @@ export function TopLocationsSection() {
             className="text-xs px-3 py-1 self-start md:self-auto gap-1 border-indigo-500/30 text-indigo-600 dark:text-indigo-400"
           >
             <Sparkles className="h-3 w-3" />
-            650+ Active Listings Across Dhaka
+            500+ Verified Listings Across Bangladesh
           </Badge>
         </div>
 
@@ -97,7 +103,7 @@ export function TopLocationsSection() {
           {locations.map((loc) => (
             <Link
               key={loc.name}
-              href={`/properties?city=${encodeURIComponent(loc.city)}&q=${encodeURIComponent(loc.name)}`}
+              href={`/properties?city=${encodeURIComponent(loc.city)}&q=${encodeURIComponent(loc.query)}`}
               className={`group relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br ${loc.gradient} p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${loc.borderGlow}`}
             >
               <div className="flex items-start justify-between">

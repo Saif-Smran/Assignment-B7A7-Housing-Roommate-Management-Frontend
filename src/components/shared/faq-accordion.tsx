@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
+import Link from "next/link";
 import * as React from "react";
 import { AccordionItem } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -57,7 +58,7 @@ const FAQ_DATA: FaqItem[] = [
     category: "owner",
     question: "How do I list a new property and add individual rooms?",
     answer:
-      "Use our 4-step Owner Wizard at `/owner/properties/new`. Enter basic address details, select amenities, upload photos to Cloudinary, and define room specifications (rent, deposit, availability dates, and capacity).",
+      "Use our 4-step Owner Wizard at '/dashboard/owner/properties/new'. Enter basic address details, select amenities, upload photos to Cloudinary, and define room specifications (rent, deposit, availability dates, and capacity).",
   },
   {
     id: "o2",
@@ -87,7 +88,7 @@ const FAQ_DATA: FaqItem[] = [
     category: "payment",
     question: "What currencies and payment types are supported?",
     answer:
-      "The platform supports standard card transactions (Visa, Mastercard, AMEX) via Stripe test mode for RENT, DEPOSIT, and UTILITY payments in BDT and USD.",
+      "The platform supports standard card transactions (Visa, Mastercard, AMEX) via Stripe Checkout for RENT, DEPOSIT, and UTILITY payments in BDT and USD.",
   },
   {
     id: "p3",
@@ -136,24 +137,27 @@ export function FaqAccordion() {
     return matchesCategory && matchesSearch;
   });
 
-  // Ensure 1 item is open by default when category or search changes
+  // Reset to first matching item only when filters/search hide the currently open item
   React.useEffect(() => {
-    if (filteredFaqs.length > 0) {
-      const isCurrentOpenVisible = filteredFaqs.some((f) => f.id === openId);
-      if (!isCurrentOpenVisible) {
-        setOpenId(filteredFaqs[0].id);
-      }
-    }
-  }, [filteredFaqs, openId]);
+    setOpenId((prev) => {
+      if (prev === null) return null;
+      const stillVisible = filteredFaqs.some((f) => f.id === prev);
+      return stillVisible ? prev : (filteredFaqs[0]?.id ?? null);
+    });
+  }, [filteredFaqs]);
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-8">
       {/* Search Bar */}
       <div className="relative w-full">
+        <label htmlFor="faq-search-input" className="sr-only">
+          Search frequently asked questions
+        </label>
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-indigo-500" />
         <Input
           type="text"
           id="faq-search-input"
+          aria-label="Search frequently asked questions"
           placeholder="Search questions (e.g. Stripe, viewing, deposit, application)..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -242,7 +246,7 @@ export function FaqAccordion() {
           asChild
           className="rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs shrink-0"
         >
-          <a href="/contact">Contact Support</a>
+          <Link href="/contact">Contact Support</Link>
         </Button>
       </div>
     </div>

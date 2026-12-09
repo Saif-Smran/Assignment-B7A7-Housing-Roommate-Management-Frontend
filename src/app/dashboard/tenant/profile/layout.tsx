@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Profile | Tenant Dashboard | UrbanMatch",
+  title: "Profile · Tenant Dashboard",
 };
 export default function TenantProfileLayout({
   children,

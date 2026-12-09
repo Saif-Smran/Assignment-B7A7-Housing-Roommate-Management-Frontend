@@ -1,19 +1,27 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Loader2,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import { createProperty } from "@/api/properties.api";
+import { createProperty, uploadPropertyImages } from "@/api/properties.api";
 import { createRoom } from "@/api/rooms.api";
 import {
   OwnerPageHeader,
   ownerSectionClass,
 } from "@/components/owner/owner-ui";
+import { PropertyImageUploader } from "@/components/owner/property-image-uploader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { getAuthToken } from "@/lib/auth";
 
 type Draft = {
   title: string;
@@ -35,6 +43,7 @@ type Draft = {
     description: string;
   }[];
 };
+
 const initialDraft: Draft = {
   title: "",
   description: "",
@@ -59,11 +68,19 @@ const initialDraft: Draft = {
 };
 
 export default function NewOwnerPropertyPage() {
+  const router = useRouter();
   const [step, setStep] = useState(1);
   const [draft, setDraft] = useState<Draft>(initialDraft);
+  const [pendingImages, setPendingImages] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
+  const [statusLabel, setStatusLabel] = useState<string | null>(null);
+  const [createdPropertyId, setCreatedPropertyId] = useState<string | null>(
+    null,
+  );
+
   const update = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
+
   const updateRoom = (
     index: number,
     key: keyof Draft["rooms"][number],
@@ -93,55 +110,89 @@ export default function NewOwnerPropertyPage() {
 
   async function submit() {
     setSaving(true);
-    const token = getAuthToken() || undefined;
-    const propertyResponse = await createProperty(
-      {
-        ...draft,
-        amenities: draft.amenities
-          .split(",")
-          .map((item) => item.trim())
-          .filter(Boolean),
-      },
-      token,
-    );
-    if (!propertyResponse.success || !propertyResponse.data) {
-      toast.error(propertyResponse.message || "Unable to create property.");
-      setSaving(false);
-      return;
-    }
-    for (const room of draft.rooms) {
-      const roomResponse = await createRoom(
-        propertyResponse.data.id,
-        {
+    try {
+      let propertyId = createdPropertyId;
+
+      if (!propertyId) {
+        setStatusLabel("Creating property listing...");
+        const propertyResponse = await createProperty({
+          title: draft.title.trim(),
+          description: draft.description.trim() || null,
+          address: draft.address.trim(),
+          city: draft.city.trim(),
+          state: draft.state.trim() || null,
+          country: draft.country.trim() || "Bangladesh",
+          zipCode: draft.zipCode.trim() || null,
+          propertyType: draft.propertyType.trim() || "Apartment",
+          amenities: draft.amenities
+            .split(",")
+            .map((item) => item.trim())
+            .filter(Boolean),
+        });
+
+        if (!propertyResponse.success || !propertyResponse.data) {
+          toast.error(propertyResponse.message || "Unable to create property.");
+          return;
+        }
+        propertyId = propertyResponse.data.id;
+        setCreatedPropertyId(propertyId);
+      }
+
+      if (pendingImages.length > 0) {
+        setStatusLabel(`Uploading ${pendingImages.length} photo(s)...`);
+        const uploadRes = await uploadPropertyImages(propertyId, pendingImages);
+        if (!uploadRes.success) {
+          toast.warning(
+            uploadRes.message ||
+              "Property created, but image upload failed. You can retry on the edit page.",
+          );
+        } else {
+          setPendingImages([]);
+        }
+      }
+
+      for (let idx = 0; idx < draft.rooms.length; idx += 1) {
+        const room = draft.rooms[idx];
+        setStatusLabel(`Adding room ${idx + 1} of ${draft.rooms.length}...`);
+        const roomResponse = await createRoom(propertyId, {
           roomNumber: room.roomNumber || undefined,
           roomType: room.roomType,
-          capacity: Number(room.capacity),
+          capacity: Number(room.capacity) || 1,
           rentAmount: Number(room.rentAmount),
           securityDeposit: room.securityDeposit
             ? Number(room.securityDeposit)
             : undefined,
           description: room.description || undefined,
-        },
-        token,
-      );
-      if (!roomResponse.success) {
-        toast.error(
-          roomResponse.message ||
-            "Property created, but a room could not be added.",
-        );
-        setSaving(false);
-        return;
+        });
+        if (!roomResponse.success) {
+          toast.error(
+            roomResponse.message ||
+              `Property saved, but Room ${idx + 1} failed. Manage rooms from the property page.`,
+          );
+          router.push(`/dashboard/owner/properties/${propertyId}`);
+          return;
+        }
       }
+
+      toast.success("Property, photos, and rooms created!");
+      router.push(`/dashboard/owner/properties/${propertyId}`);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unexpected error while creating property.",
+      );
+    } finally {
+      setSaving(false);
+      setStatusLabel(null);
     }
-    toast.success("Property and rooms created.");
-    window.location.href = `/dashboard/owner/properties/${propertyResponse.data.id}`;
   }
 
   return (
     <section className={ownerSectionClass}>
       <OwnerPageHeader
         title="Add a property"
-        description="Create a listing and define its rooms in four steps."
+        description="Create a listing, upload photos, and define its rooms in four steps."
         action={
           <Link
             href="/dashboard/owner/properties"
@@ -153,15 +204,17 @@ export default function NewOwnerPropertyPage() {
       />
       <div className="grid gap-6 lg:grid-cols-[180px_1fr]">
         <div className="space-y-2">
-          {["Basics", "Amenities", "Rooms", "Review"].map((label, index) => (
-            <div
-              key={label}
-              className={`rounded-lg border p-3 text-sm ${step === index + 1 ? "border-indigo-500 bg-indigo-500/10 font-semibold" : "text-muted-foreground"}`}
-            >
-              <span className="mr-2">{index + 1}</span>
-              {label}
-            </div>
-          ))}
+          {["Basics", "Photos & Amenities", "Rooms", "Review"].map(
+            (label, index) => (
+              <div
+                key={label}
+                className={`rounded-lg border p-3 text-sm ${step === index + 1 ? "border-indigo-500 bg-indigo-500/10 font-semibold" : "text-muted-foreground"}`}
+              >
+                <span className="mr-2">{index + 1}</span>
+                {label}
+              </div>
+            ),
+          )}
         </div>
         <Card>
           <CardHeader>
@@ -169,7 +222,7 @@ export default function NewOwnerPropertyPage() {
               {
                 [
                   "Property basics",
-                  "Amenities and images",
+                  "Amenities and photos",
                   "Rooms",
                   "Review and submit",
                 ][step - 1]
@@ -182,12 +235,11 @@ export default function NewOwnerPropertyPage() {
                 {(
                   [
                     ["title", "Title"],
-                    ["propertyType", "Property type"],
                     ["address", "Address"],
                     ["city", "City"],
-                    ["state", "State"],
+                    ["state", "State / Division"],
                     ["country", "Country"],
-                    ["zipCode", "ZIP code"],
+                    ["zipCode", "ZIP / Postal code"],
                   ] as const
                 ).map(([key, label]) => (
                   <label
@@ -203,6 +255,23 @@ export default function NewOwnerPropertyPage() {
                     />
                   </label>
                 ))}
+                <label htmlFor="new-propertyType" className="space-y-1 text-sm">
+                  <span>Property type</span>
+                  <select
+                    id="new-propertyType"
+                    value={draft.propertyType}
+                    onChange={(event) =>
+                      update("propertyType", event.target.value)
+                    }
+                    className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    <option value="Apartment">Apartment</option>
+                    <option value="House">House</option>
+                    <option value="Studio">Studio</option>
+                    <option value="Hostel">Hostel</option>
+                    <option value="Shared Flat">Shared Flat</option>
+                  </select>
+                </label>
                 <label
                   htmlFor="new-description"
                   className="space-y-1 text-sm sm:col-span-2"
@@ -220,8 +289,11 @@ export default function NewOwnerPropertyPage() {
               </div>
             )}
             {step === 2 && (
-              <div className="space-y-4">
-                <label htmlFor="new-amenities" className="space-y-1 text-sm">
+              <div className="space-y-6">
+                <label
+                  htmlFor="new-amenities"
+                  className="block space-y-1 text-sm"
+                >
                   <span>Amenities</span>
                   <Input
                     id="new-amenities"
@@ -229,16 +301,17 @@ export default function NewOwnerPropertyPage() {
                     onChange={(event) =>
                       update("amenities", event.target.value)
                     }
-                    placeholder="WiFi, Parking, Lift"
+                    placeholder="WiFi, Parking, Lift, Generator Backup"
                   />
                   <span className="text-xs text-muted-foreground">
                     Separate amenities with commas.
                   </span>
                 </label>
-                <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-                  Property image upload is unavailable because the backend
-                  collection exposes no image upload endpoint.
-                </div>
+                <PropertyImageUploader
+                  pendingFiles={pendingImages}
+                  onPendingFilesChange={setPendingImages}
+                  disabled={saving}
+                />
               </div>
             )}
             {step === 3 && (
@@ -271,8 +344,8 @@ export default function NewOwnerPropertyPage() {
                           ["roomNumber", "Room number"],
                           ["roomType", "Room type"],
                           ["capacity", "Capacity"],
-                          ["rentAmount", "Rent amount"],
-                          ["securityDeposit", "Security deposit"],
+                          ["rentAmount", "Rent amount (BDT)"],
+                          ["securityDeposit", "Security deposit (BDT)"],
                         ] as const
                       ).map(([key, label]) => (
                         <label
@@ -341,7 +414,8 @@ export default function NewOwnerPropertyPage() {
                 <div>
                   <p className="font-semibold">{draft.title}</p>
                   <p className="text-muted-foreground">
-                    {draft.address}, {draft.city}, {draft.country}
+                    {draft.propertyType} · {draft.address}, {draft.city},{" "}
+                    {draft.country}
                   </p>
                 </div>
                 <p>{draft.description || "No description provided."}</p>
@@ -349,14 +423,25 @@ export default function NewOwnerPropertyPage() {
                   <span className="font-medium">Amenities:</span>{" "}
                   {draft.amenities || "None"}
                 </p>
+                <p>
+                  <span className="font-medium">Selected Photos:</span>{" "}
+                  {pendingImages.length} file(s) ready to upload
+                </p>
                 <div className="space-y-2">
                   {draft.rooms.map((room, index) => (
                     <div key={room.id} className="rounded-md border p-3">
-                      Room {room.roomNumber || index + 1}: {room.roomType}, BDT{" "}
-                      {room.rentAmount} rent, capacity {room.capacity}
+                      Room {room.roomNumber || index + 1}: {room.roomType}, ৳
+                      {Number(room.rentAmount || 0).toLocaleString()} rent,
+                      capacity {room.capacity}
                     </div>
                   ))}
                 </div>
+                {statusLabel && (
+                  <div className="flex items-center gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs font-medium text-indigo-600 dark:text-indigo-300">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>{statusLabel}</span>
+                  </div>
+                )}
               </div>
             )}
             <div className="flex justify-between border-t pt-4">
@@ -373,7 +458,8 @@ export default function NewOwnerPropertyPage() {
                 </Button>
               ) : (
                 <Button disabled={saving} onClick={() => void submit()}>
-                  <Check /> {saving ? "Creating..." : "Create property"}
+                  {saving ? <Loader2 className="animate-spin" /> : <Check />}{" "}
+                  {saving ? statusLabel || "Creating..." : "Create property"}
                 </Button>
               )}
             </div>
