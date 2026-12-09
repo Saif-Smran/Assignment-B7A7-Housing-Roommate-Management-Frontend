@@ -11,6 +11,7 @@ type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  isError?: boolean;
 };
 
 const STARTER_PROMPTS = [
@@ -173,6 +174,12 @@ export function AiAssistantWidget() {
       content,
     };
     const updatedMessages = [...messages, userMessage];
+    const requestMessages = updatedMessages
+      .filter((msg) => !msg.isError)
+      .map(({ role, content: text }) => ({
+        role,
+        content: text,
+      }));
     setMessages(updatedMessages);
     if (!overrideText) setInput("");
     setLoading(true);
@@ -182,32 +189,45 @@ export function AiAssistantWidget() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: updatedMessages.map(({ role, content: text }) => ({
-            role,
-            content: text,
-          })),
+          messages: requestMessages,
         }),
       });
-      const data = (await response.json()) as {
+      const data = (await response.json().catch(() => ({}))) as {
         reply?: string;
         error?: string;
       };
 
       if (!response.ok || !data.reply) {
-        throw new Error(data.error ?? "The assistant could not respond.");
+        const actionable =
+          (response.status === 429 ||
+            response.status === 400 ||
+            response.status === 503) &&
+          data.error
+            ? data.error
+            : "Sorry, I couldn't respond right now. Please try again.";
+        throw new Error(actionable);
       }
 
       setMessages([
         ...updatedMessages,
         { id: nextId(), role: "assistant", content: data.reply },
       ]);
-    } catch {
+    } catch (error) {
+      const fallbackMessage =
+        error instanceof Error && error.message
+          ? error.message
+          : "Sorry, I couldn't respond right now. Please try again.";
       setMessages([
         ...updatedMessages,
         {
           id: nextId(),
           role: "assistant",
-          content: "Sorry, I couldn't respond right now. Please try again.",
+          content:
+            fallbackMessage === "Failed to generate response." ||
+            fallbackMessage === "Failed to fetch"
+              ? "Sorry, I couldn't respond right now. Please try again."
+              : fallbackMessage,
+          isError: true,
         },
       ]);
     } finally {

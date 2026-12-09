@@ -5,7 +5,8 @@ import { BACKEND_API_URL, parseJsonSafe } from "@/lib/bff-auth";
 import { CHAT_RATE_LIMIT, checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const maxPromptLength = 4000;
-const defaultModel = "gemini-2.5-flash";
+const defaultModel = "gemini-3.8-flash";
+const fallbackModels = ["gemini-flash-latest", "gemini-3.5-flash-lite"];
 const CATALOG_CACHE_MS = 60 * 1000;
 const MAX_HISTORY_TURNS = 10;
 
@@ -102,13 +103,13 @@ Active Listings Catalog:
 ${catalogSummary}`;
 }
 
-function toGeminiContents(messages: ChatMessageInput[]): GeminiTurn[] {
+export function toGeminiContents(messages: ChatMessageInput[]): GeminiTurn[] {
   const recent = messages.slice(-MAX_HISTORY_TURNS);
   const turns: GeminiTurn[] = [];
 
   for (const message of recent) {
     if (typeof message.content !== "string") continue;
-    const text = message.content.trim();
+    const text = message.content.trim().slice(0, maxPromptLength);
     if (!text) continue;
 
     const role: "user" | "model" =
@@ -116,7 +117,16 @@ function toGeminiContents(messages: ChatMessageInput[]): GeminiTurn[] {
         ? "model"
         : "user";
 
-    turns.push({ role, parts: [{ text: text.slice(0, maxPromptLength) }] });
+    const previous = turns.at(-1);
+    if (previous && previous.role === role) {
+      previous.parts[0].text = `${previous.parts[0].text}\n\n${text}`.slice(
+        0,
+        maxPromptLength * 2,
+      );
+      continue;
+    }
+
+    turns.push({ role, parts: [{ text }] });
   }
 
   // Gemini multi-turn conversations must begin with a user turn.
@@ -125,6 +135,28 @@ function toGeminiContents(messages: ChatMessageInput[]): GeminiTurn[] {
   }
 
   return turns;
+}
+
+function getCandidateModels(): string[] {
+  const primary = process.env.GEMINI_MODEL?.trim() || defaultModel;
+  return Array.from(new Set([primary, ...fallbackModels]));
+}
+
+function isRetryableModelError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const status = "status" in error ? Number(error.status) : NaN;
+  if (status === 404 || status === 503 || status === 429) {
+    return true;
+  }
+  const message =
+    error instanceof Error
+      ? error.message
+      : "message" in error
+        ? String(error.message)
+        : "";
+  return /NOT_FOUND|UNAVAILABLE|RESOURCE_EXHAUSTED|no longer available|high demand/i.test(
+    message,
+  );
 }
 
 export async function POST(request: Request) {
@@ -192,15 +224,39 @@ export async function POST(request: Request) {
     const systemInstruction = buildSystemInstruction(catalogSummary);
 
     const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model: process.env.GEMINI_MODEL?.trim() || defaultModel,
-      contents,
-      config: { systemInstruction },
-    });
+    const candidates = getCandidateModels();
+    let reply = "";
+    let lastError: unknown;
 
-    const reply = response.text?.trim();
+    for (let i = 0; i < candidates.length; i += 1) {
+      const model = candidates[i];
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents,
+          config: { systemInstruction },
+        });
+        const text = response.text?.trim();
+        if (!text) {
+          throw new Error(`Model ${model} returned an empty response.`);
+        }
+        reply = text;
+        break;
+      } catch (err) {
+        lastError = err;
+        const hasNext = i < candidates.length - 1;
+        if (hasNext && isRetryableModelError(err)) {
+          console.warn(
+            `Chat model "${model}" unavailable, falling back to "${candidates[i + 1]}".`,
+          );
+          continue;
+        }
+        throw err;
+      }
+    }
+
     if (!reply) {
-      throw new Error("Gemini returned an empty response.");
+      throw lastError ?? new Error("Gemini returned an empty response.");
     }
 
     return NextResponse.json({ reply });

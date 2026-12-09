@@ -69,7 +69,7 @@ Use the **One-Click Demo Login** buttons on `/login` (`POST /api/demo-login`) or
 - **List / Split / Map Explorer (`/properties`)**: Dynamic client-rendered `Leaflet` + `react-leaflet` map view (`PropertiesExplorer` & `PropertiesMapView`) with city/type/budget filters, sorting, and hover-highlighted map markers.
 - **Roommate Compatibility Quiz & Match %**: `RoommateQuizDialog` captures sleep schedule, cleanliness, noise preference, guest policy, budget, and preferred city to compute a personalized Match % score (`calculateRoomMatch`) across listing cards.
 - **Saved Shortlist & 3-Way Comparison**: `ShortlistDrawer` persists saved listings and lets tenants compare up to 3 properties side-by-side (rent, deposit, availability, amenities, and match score).
-- **Listing-Aware Gemini AI Assistant**: Floating `AiAssistantWidget` powered by `POST /api/chat` (`@google/genai`, `gemini-2.5-flash` by default) grounded in a 60-second cached active listings catalog from `/properties?limit=25` with per-IP rate limiting.
+- **Listing-Aware Gemini AI Assistant**: Floating `AiAssistantWidget` powered by `POST /api/chat` (`@google/genai`, `gemini-3.8-flash` by default) grounded in a 60-second cached active listings catalog from `/properties?limit=25` with per-IP rate limiting.
 - **Stripe Checkout Verification**: `/payment/success` verifies transaction status directly with the backend (`GET /api/payments/verify-session/:sessionId`) rather than trusting client redirect parameters, paired with `/payment/cancel`.
 - **Cloudinary Multi-Image Uploads**: `PropertyImageUploader` supports drag-and-drop uploads (up to 5 images, 5 MB max each in JPG/PNG/WebP/AVIF) streamed to Cloudinary via the backend API.
 - **3 Role-Scoped Dashboards**:
@@ -188,7 +188,7 @@ flowchart LR
 | `NEXT_PUBLIC_APP_URL` | No | Public | Canonical frontend URL (defaults to `http://localhost:3000`) |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | No | Public | Google OAuth 2.0 Client ID (enables Google SSO UI when set) |
 | `GEMINI_API_KEY` | No | Server-only | Google Gemini API key for `POST /api/chat` (never prefix with `NEXT_PUBLIC_`) |
-| `GEMINI_MODEL` | No | Server-only | Gemini model override (defaults to `gemini-2.5-flash`) |
+| `GEMINI_MODEL` | No | Server-only | Gemini model override (defaults to `gemini-3.8-flash`) |
 | `JWT_ACCESS_SECRET` | No | Server-only | Optional HS256 secret matching `B7A6` for Edge HMAC verification in `src/proxy.ts` |
 | `TESTER_TENANT_EMAIL` / `PASSWORD` | No | Server-only | Demo Tenant credentials used by `/api/demo-login` |
 | `TESTER_OWNER_EMAIL` / `PASSWORD` | No | Server-only | Demo Owner credentials used by `/api/demo-login` |
