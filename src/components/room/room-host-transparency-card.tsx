@@ -31,7 +31,7 @@ export function RoomHostTransparencyCard({
       title: "Receipted Stripe Checkout",
       description:
         "All security deposits and monthly rent invoices are processed through Stripe Checkout with downloadable receipts.",
-      color: "text-indigo-600 dark:text-indigo-400 bg-indigo-500/10",
+      color: "text-teal-700 dark:text-teal-400 bg-teal-600/10",
     },
     {
       icon: FileCheck2,
@@ -40,7 +40,7 @@ export function RoomHostTransparencyCard({
         totalCount > 0
           ? `${availableCount} of ${totalCount} room unit(s) currently open for lease applications and in-person viewings.`
           : "Contact the host via viewing request to confirm upcoming unit availability.",
-      color: "text-purple-600 dark:text-purple-400 bg-purple-500/10",
+      color: "text-amber-600 dark:text-amber-400 bg-amber-500/10",
     },
     {
       icon: Wrench,
@@ -56,7 +56,7 @@ export function RoomHostTransparencyCard({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-4">
         <div className="space-y-1">
           <h2 className="font-heading text-lg font-bold text-foreground flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-indigo-500" />
+            <ShieldCheck className="h-5 w-5 text-teal-600" />
             Verified Property Highlights & Host Transparency
           </h2>
           <p className="text-xs text-muted-foreground">

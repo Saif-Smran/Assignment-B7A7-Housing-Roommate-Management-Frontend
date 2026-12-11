@@ -2,6 +2,11 @@
 
 import { MessageCircle, Send, Sparkles, X } from "lucide-react";
 import Link from "next/link";
+import {
+  ChatBubble,
+  Button as PuiButton,
+  WibblingSpinner,
+} from "performative-ui";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +23,13 @@ const STARTER_PROMPTS = [
   "Rooms in Dhanmondi under ৳15k",
   "How does booking work?",
   "Best shared flats in Banani",
+];
+
+const THINKING_VERBS = [
+  "Searching live listings",
+  "Comparing budgets",
+  "Checking neighborhoods",
+  "Matching amenities",
 ];
 
 const initialMessage: ChatMessage = {
@@ -46,7 +58,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
         <Link
           key={key}
           href={mdLink[2]}
-          className="font-semibold text-indigo-600 dark:text-indigo-400 underline underline-offset-2 hover:text-indigo-700"
+          className="font-semibold text-primary underline underline-offset-2 hover:opacity-80"
         >
           {mdLink[1]}
         </Link>
@@ -58,7 +70,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
         <Link
           key={key}
           href={part}
-          className="font-semibold text-indigo-600 dark:text-indigo-400 underline underline-offset-2 hover:text-indigo-700"
+          className="font-semibold text-primary underline underline-offset-2 hover:opacity-80"
         >
           View Listing
         </Link>
@@ -124,7 +136,7 @@ function AssistantMessage({
               if (bullet || numbered) {
                 return (
                   <div key={lineKey} className="flex gap-2 pl-1">
-                    <span className="text-indigo-600 dark:text-indigo-400">
+                    <span className="text-primary">
                       {numbered ? line.match(/^\d+/)?.[0] : "•"}
                     </span>
                     <span>
@@ -236,14 +248,14 @@ export function AiAssistantWidget() {
   };
 
   return (
-    <div className="fixed right-5 bottom-5 z-50">
+    <div className="fixed right-5 bottom-5 z-50 flex flex-col items-end">
       {open && (
         <div
           role="dialog"
           aria-label="UrbanMatch AI Housing Assistant"
-          className="mb-3 flex h-[min(34rem,calc(100vh-7rem))] w-[min(92vw,370px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+          className="mb-3 flex h-[min(34rem,calc(100vh-7rem))] w-[min(92vw,390px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
         >
-          <div className="flex items-center justify-between bg-indigo-600 px-4 py-3 text-white">
+          <div className="flex items-center justify-between bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 px-4 py-3 text-white">
             <span className="flex items-center gap-2 text-sm font-semibold">
               <Sparkles className="h-4 w-4" /> UrbanMatch Assistant
             </span>
@@ -258,17 +270,18 @@ export function AiAssistantWidget() {
           </div>
 
           <div
-            className="flex-1 space-y-2.5 overflow-y-auto p-3 text-sm"
+            className="flex-1 space-y-3 overflow-y-auto p-3 text-sm"
             aria-live="polite"
           >
             {messages.map((message) => (
-              <div
+              <ChatBubble
                 key={message.id}
-                className={
-                  message.role === "user"
-                    ? "ml-8 rounded-xl bg-indigo-500/10 p-2.5 text-right"
-                    : "mr-8 rounded-xl bg-muted p-2.5"
+                role={message.role === "assistant" ? "ai" : "user"}
+                agent={
+                  message.role === "assistant" ? "UrbanMatch AI" : undefined
                 }
+                thinking={false}
+                className="!max-w-[92%] !p-3 !text-[13px] !leading-relaxed"
               >
                 {message.role === "assistant" ? (
                   <AssistantMessage
@@ -276,9 +289,9 @@ export function AiAssistantWidget() {
                     messageId={message.id}
                   />
                 ) : (
-                  <p className="whitespace-pre-wrap">{message.content}</p>
+                  <span className="whitespace-pre-wrap">{message.content}</span>
                 )}
-              </div>
+              </ChatBubble>
             ))}
 
             {messages.length === 1 && !loading && (
@@ -288,7 +301,7 @@ export function AiAssistantWidget() {
                     key={prompt}
                     type="button"
                     onClick={() => void send(prompt)}
-                    className="rounded-full border border-indigo-500/30 bg-indigo-500/5 px-2.5 py-1 text-[11px] font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/15 transition-colors text-left"
+                    className="rounded-full border border-primary/30 bg-primary/5 px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-primary/15 transition-colors text-left"
                   >
                     {prompt}
                   </button>
@@ -297,9 +310,19 @@ export function AiAssistantWidget() {
             )}
 
             {loading && (
-              <p className="mr-8 rounded-xl bg-muted p-2 text-muted-foreground italic">
-                Thinking...
-              </p>
+              // biome-ignore lint/a11y/useValidAriaRole: performative-ui ChatBubble uses role prop for speaker identity
+              <ChatBubble
+                role="ai"
+                agent="UrbanMatch AI"
+                thinking={false}
+                className="!max-w-[92%] !p-3 !text-xs"
+              >
+                <WibblingSpinner
+                  verbs={THINKING_VERBS}
+                  verbInterval={2000}
+                  className="!text-xs"
+                />
+              </ChatBubble>
             )}
           </div>
 
@@ -330,19 +353,24 @@ export function AiAssistantWidget() {
         </div>
       )}
 
-      <Button
+      <PuiButton
         type="button"
+        variant="glow"
+        sparkle={!open}
         onClick={() => setOpen((value) => !value)}
-        className="h-12 w-12 rounded-full bg-indigo-600 text-white shadow-lg hover:bg-indigo-700"
+        className="!rounded-full !px-4 !py-3 shadow-lg"
         aria-label={open ? "Close housing assistant" : "Open housing assistant"}
         aria-expanded={open}
       >
         {open ? (
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         ) : (
-          <MessageCircle className="h-5 w-5" />
+          <MessageCircle className="h-4 w-4" />
         )}
-      </Button>
+        <span className="text-xs font-semibold">
+          {open ? "Close" : "Ask AI"}
+        </span>
+      </PuiButton>
     </div>
   );
 }

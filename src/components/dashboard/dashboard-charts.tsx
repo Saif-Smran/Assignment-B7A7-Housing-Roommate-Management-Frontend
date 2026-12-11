@@ -120,8 +120,8 @@ export function AdminRevenueBarChart({
                       item.revenue === 0
                         ? "bg-muted"
                         : isHovered
-                          ? "bg-indigo-600 dark:bg-indigo-400"
-                          : "bg-indigo-500/80 dark:bg-indigo-500/70 group-hover:bg-indigo-600"
+                          ? "bg-teal-700 dark:bg-teal-400"
+                          : "bg-teal-600/80 dark:bg-teal-500/70 group-hover:bg-teal-700"
                     }`}
                   />
                 </button>
@@ -205,7 +205,7 @@ export function AdminUserRoleDonutChart({
               cy="50"
               r="40"
               fill="transparent"
-              stroke="rgb(99 102 241)"
+              stroke="rgb(15 118 110)"
               strokeWidth="12"
               strokeDasharray={`${strokeTenant} ${circumference - strokeTenant}`}
               strokeDashoffset={offsetTenant}
@@ -219,7 +219,7 @@ export function AdminUserRoleDonutChart({
               cy="50"
               r="40"
               fill="transparent"
-              stroke="rgb(168 85 247)"
+              stroke="rgb(217 119 6)"
               strokeWidth="12"
               strokeDasharray={`${strokeOwner} ${circumference - strokeOwner}`}
               strokeDashoffset={offsetOwner}
@@ -255,7 +255,7 @@ export function AdminUserRoleDonutChart({
       <div className="space-y-2.5 w-full text-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-indigo-500 shrink-0" />
+            <span className="h-2.5 w-2.5 rounded-full bg-teal-600 shrink-0" />
             <span className="text-muted-foreground">Tenants</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -268,7 +268,7 @@ export function AdminUserRoleDonutChart({
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-purple-500 shrink-0" />
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-600 shrink-0" />
             <span className="text-muted-foreground">Landlords</span>
           </div>
           <div className="flex items-center gap-1.5">

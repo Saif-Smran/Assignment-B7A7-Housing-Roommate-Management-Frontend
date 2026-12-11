@@ -14,14 +14,14 @@ export default function FaqPage() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Page Header */}
         <div className="text-center space-y-4 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 backdrop-blur-md shadow-sm">
+          <div className="inline-flex items-center gap-2 rounded-full border border-teal-600/20 bg-teal-600/10 px-3.5 py-1 text-xs font-semibold text-teal-700 dark:text-teal-400 backdrop-blur-md shadow-sm">
             <HelpCircle className="h-3.5 w-3.5" />
             <span>Help Center & FAQ</span>
           </div>
 
           <h1 className="font-heading text-4xl font-extrabold tracking-tight sm:text-5xl text-foreground">
             Frequently Asked{" "}
-            <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-teal-700 via-teal-600 to-pink-600 bg-clip-text text-transparent">
               Questions
             </span>
           </h1>

@@ -22,7 +22,8 @@ export interface AuthResponseData {
 }
 
 export interface GoogleAuthPayload {
-  idToken: string;
+  idToken?: string;
+  accessToken?: string;
   role?: Role;
 }
 

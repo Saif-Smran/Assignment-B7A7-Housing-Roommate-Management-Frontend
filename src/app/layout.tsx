@@ -1,5 +1,11 @@
+import "performative-ui/styles.css";
 import type { Metadata } from "next";
-import { DM_Sans, Geist_Mono, Outfit } from "next/font/google";
+import {
+  DM_Sans,
+  Geist_Mono,
+  Instrument_Serif,
+  Outfit,
+} from "next/font/google";
 import "./globals.css";
 import { AiAssistantWidget } from "@/components/shared/ai-assistant-widget";
 import { cn } from "@/lib/utils";
@@ -15,6 +21,13 @@ const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
 });
 
 export const metadata: Metadata = {
@@ -53,6 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         "font-sans",
         dmSans.variable,
         outfitHeading.variable,
+        instrumentSerif.variable,
       )}
     >
       <body className="min-h-full flex flex-col">

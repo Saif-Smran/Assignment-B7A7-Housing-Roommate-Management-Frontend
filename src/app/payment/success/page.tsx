@@ -92,7 +92,7 @@ function PaymentSuccessContent() {
   if (state.kind === "loading") {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-teal-700 border-t-transparent" />
         <p className="text-sm text-muted-foreground">
           Verifying your Stripe payment session...
         </p>
@@ -228,7 +228,7 @@ function PaymentSuccessContent() {
           <div className="flex w-full flex-col gap-3 sm:flex-row">
             <Button
               asChild
-              className="flex-1 gap-2 rounded-2xl bg-indigo-600 text-white hover:bg-indigo-700"
+              className="flex-1 gap-2 rounded-2xl bg-teal-700 text-white hover:bg-teal-800"
             >
               <Link href="/dashboard/tenant/payments">
                 <Receipt className="h-4 w-4" /> View Payment History
@@ -255,7 +255,7 @@ export default function PaymentSuccessPage() {
     <Suspense
       fallback={
         <div className="flex min-h-[60vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-teal-700 border-t-transparent" />
         </div>
       }
     >

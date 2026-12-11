@@ -125,7 +125,7 @@ function mapPropertyToShowcase(
     tabLabel: property.propertyType || `Listing ${index + 1}`,
     title: property.title,
     neighborhood: `${property.address}, ${property.city}`,
-    rent: minRent ? `৳${minRent.toLocaleString()}` : "Contact Host",
+    rent: minRent ? `৳${minRent.toLocaleString("en-US")}` : "Contact Host",
     period: minRent ? "/month" : "",
     image: primaryImage,
     amenities:
@@ -166,11 +166,11 @@ export function HomeHeroShowcase({
   return (
     <div className="relative w-full max-w-lg lg:max-w-none flex items-center justify-center py-4">
       {/* Dynamic Ambient Background Glows */}
-      <div className="absolute -top-12 -left-8 h-72 w-72 rounded-full bg-gradient-to-tr from-indigo-500/25 to-purple-500/20 blur-3xl animate-pulse pointer-events-none" />
-      <div className="absolute -bottom-10 -right-8 h-80 w-80 rounded-full bg-gradient-to-bl from-pink-500/20 to-indigo-600/25 blur-3xl animate-pulse pointer-events-none" />
+      <div className="absolute -top-12 -left-8 h-72 w-72 rounded-full bg-gradient-to-tr from-teal-500/20 to-emerald-500/15 blur-3xl animate-pulse pointer-events-none" />
+      <div className="absolute -bottom-10 -right-8 h-80 w-80 rounded-full bg-gradient-to-bl from-amber-500/15 to-teal-600/20 blur-3xl animate-pulse pointer-events-none" />
 
       {/* Main Glassmorphic Showcase Container */}
-      <div className="relative z-10 w-full max-w-[440px] sm:max-w-[470px] rounded-3xl border border-border/60 bg-card/90 p-3.5 sm:p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300">
+      <div className="relative z-10 w-full max-w-[440px] sm:max-w-[470px] rounded-3xl border border-border/70 bg-card/95 p-3.5 sm:p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300">
         {/* Top Interactive Filter Tabs */}
         <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-muted/60 mb-3 border border-border/40">
           {items.map((item, idx) => (
@@ -178,7 +178,7 @@ export function HomeHeroShowcase({
               key={item.id}
               type="button"
               onClick={() => setActiveTab(idx)}
-              className={`flex-1 truncate py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+              className={`flex-1 truncate py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 safeIndex === idx
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -227,7 +227,7 @@ export function HomeHeroShowcase({
           <div className="absolute bottom-3 left-3 right-3 z-10 text-white space-y-1">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-white/90 flex items-center gap-1 truncate">
-                <MapPin className="h-3 w-3 text-indigo-400 shrink-0" />
+                <MapPin className="h-3 w-3 text-teal-300 shrink-0" />
                 <span className="truncate">{current.neighborhood}</span>
               </p>
               <span className="shrink-0 text-[11px] font-semibold bg-white/15 backdrop-blur-md px-2 py-0.5 rounded-lg">
@@ -250,13 +250,13 @@ export function HomeHeroShowcase({
                 className="inline-flex items-center gap-1 rounded-lg bg-muted/70 px-2 py-0.5 text-[10px] font-medium text-foreground border border-border/40"
               >
                 {i === 0 ? (
-                  <Bath className="h-2.5 w-2.5 text-indigo-500" />
+                  <Bath className="h-2.5 w-2.5 text-teal-600 dark:text-teal-400" />
                 ) : null}
                 {i === 1 ? (
                   <Zap className="h-2.5 w-2.5 text-amber-500" />
                 ) : null}
                 {i === 2 ? (
-                  <Bed className="h-2.5 w-2.5 text-purple-500" />
+                  <Bed className="h-2.5 w-2.5 text-teal-600 dark:text-teal-400" />
                 ) : null}
                 {i === 3 ? (
                   <Wifi className="h-2.5 w-2.5 text-emerald-500" />
@@ -269,7 +269,7 @@ export function HomeHeroShowcase({
           {/* Footer Action Bar */}
           <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="h-7 w-7 shrink-0 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 text-white font-bold text-[10px] flex items-center justify-center shadow-sm">
+              <div className="h-7 w-7 shrink-0 rounded-full bg-gradient-to-tr from-teal-700 to-emerald-600 text-white font-bold text-[10px] flex items-center justify-center shadow-sm">
                 {current.ownerName.charAt(0)}
               </div>
               <div className="text-left min-w-0">
@@ -285,7 +285,7 @@ export function HomeHeroShowcase({
 
             <Link
               href={current.href}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[11px] px-3 py-1.5 shadow-md shadow-indigo-600/20 transition-all hover:gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-primary hover:opacity-90 text-primary-foreground font-semibold text-[11px] px-3 py-1.5 shadow-md transition-all hover:gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <span>Explore Room</span>
               <ChevronRight className="h-3 w-3" />
@@ -316,7 +316,7 @@ export function HomeHeroShowcase({
         {/* Floating Widget 2: Roommate Match */}
         <div className="hidden sm:block absolute -bottom-4 -right-4 z-20 rounded-2xl border border-border/80 bg-background/95 p-2.5 shadow-xl backdrop-blur-xl">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
               <Users className="h-4.5 w-4.5" />
             </div>
             <div className="text-left">

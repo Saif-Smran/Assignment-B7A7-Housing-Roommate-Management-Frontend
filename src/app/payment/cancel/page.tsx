@@ -39,7 +39,7 @@ export default function PaymentCancelPage() {
           <div className="flex w-full flex-col gap-3 sm:flex-row">
             <Button
               asChild
-              className="flex-1 gap-2 rounded-2xl bg-indigo-600 text-white hover:bg-indigo-700"
+              className="flex-1 gap-2 rounded-2xl bg-teal-700 text-white hover:bg-teal-800"
             >
               <Link href="/dashboard/tenant/payments">
                 <RefreshCw className="h-4 w-4" /> Try Payment Again

@@ -169,7 +169,7 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
             <Button
               type="submit"
               size="sm"
-              className="absolute right-1.5 h-8 px-3 rounded-lg text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium"
+              className="absolute right-1.5 h-8 px-3 rounded-lg text-xs bg-teal-700 hover:bg-teal-800 text-white font-medium"
             >
               Search
             </Button>
@@ -183,7 +183,7 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
                 aria-label="Filter by City"
                 value={selectedCity || "All Cities"}
                 onChange={(e) => updateParam("city", e.target.value)}
-                className="h-11 appearance-none rounded-xl border border-border/60 bg-muted/30 px-3.5 pr-8 text-xs font-medium text-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors cursor-pointer"
+                className="h-11 appearance-none rounded-xl border border-border/60 bg-muted/30 px-3.5 pr-8 text-xs font-medium text-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-teal-600 transition-colors cursor-pointer"
               >
                 {CITIES.map((city) => (
                   <option key={city} value={city}>
@@ -200,7 +200,7 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
                 aria-label="Filter by Property Type"
                 value={selectedType || "All Types"}
                 onChange={(e) => updateParam("propertyType", e.target.value)}
-                className="h-11 appearance-none rounded-xl border border-border/60 bg-muted/30 px-3.5 pr-8 text-xs font-medium text-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors cursor-pointer"
+                className="h-11 appearance-none rounded-xl border border-border/60 bg-muted/30 px-3.5 pr-8 text-xs font-medium text-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-teal-600 transition-colors cursor-pointer"
               >
                 {PROPERTY_TYPES.map((type) => (
                   <option key={type} value={type}>
@@ -223,14 +223,14 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
               onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
               className={`h-11 rounded-xl text-xs gap-1.5 px-3.5 font-medium ${
                 isAdvancedOpen || activeFiltersCount > 0
-                  ? "bg-indigo-600 text-white hover:bg-indigo-700"
+                  ? "bg-teal-700 text-white hover:bg-teal-800"
                   : "border-border/60 text-muted-foreground hover:text-foreground"
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Filters</span>
               {activeFiltersCount > 0 && (
-                <span className="ml-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-indigo-600 text-[10px] font-bold">
+                <span className="ml-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-teal-700 text-[10px] font-bold">
                   {activeFiltersCount}
                 </span>
               )}
@@ -285,7 +285,7 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
                   type="button"
                   size="sm"
                   onClick={handlePriceApply}
-                  className="h-9 px-3 text-xs bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg"
+                  className="h-9 px-3 text-xs bg-teal-700 hover:bg-teal-800 text-white rounded-lg"
                 >
                   Apply
                 </Button>
@@ -310,7 +310,7 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
                         }
                         className={`text-xs px-2.5 py-1 rounded-lg border transition-all ${
                           isSelected
-                            ? "bg-indigo-600 text-white border-indigo-600 font-medium"
+                            ? "bg-teal-700 text-white border-teal-700 font-medium"
                             : "border-border/60 bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted"
                         }`}
                       >
@@ -339,7 +339,7 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
           {selectedCity && (
             <Badge
               variant="secondary"
-              className="text-xs gap-1 py-0.5 px-2 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20"
+              className="text-xs gap-1 py-0.5 px-2 bg-teal-600/10 text-teal-700 dark:text-teal-400 border border-teal-600/20"
             >
               <MapPin className="h-3 w-3" />
               {selectedCity}
@@ -357,7 +357,7 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
           {selectedType && (
             <Badge
               variant="secondary"
-              className="text-xs gap-1 py-0.5 px-2 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20"
+              className="text-xs gap-1 py-0.5 px-2 bg-teal-600/10 text-teal-700 dark:text-teal-400 border border-teal-600/20"
             >
               <Building2 className="h-3 w-3" />
               {selectedType}
@@ -375,7 +375,7 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
           {(searchParams.get("minRent") || searchParams.get("maxRent")) && (
             <Badge
               variant="secondary"
-              className="text-xs gap-1 py-0.5 px-2 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20"
+              className="text-xs gap-1 py-0.5 px-2 bg-teal-600/10 text-teal-700 dark:text-teal-400 border border-teal-600/20"
             >
               ৳{searchParams.get("minRent") || "0"} - ৳
               {searchParams.get("maxRent") || "Any"}
@@ -444,7 +444,7 @@ export function RoomsFilterBar({ totalCount }: { totalCount?: number }) {
                 const [sb, so] = e.target.value.split("_");
                 handleSortChange(sb, so);
               }}
-              className="h-8 appearance-none rounded-lg border border-border/60 bg-card px-2.5 pr-7 text-xs font-medium text-foreground hover:bg-muted/40 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+              className="h-8 appearance-none rounded-lg border border-border/60 bg-card px-2.5 pr-7 text-xs font-medium text-foreground hover:bg-muted/40 focus:outline-none focus:ring-1 focus:ring-teal-600 cursor-pointer"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option

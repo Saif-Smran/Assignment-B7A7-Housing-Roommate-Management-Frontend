@@ -36,7 +36,7 @@ function createPricePinIcon(label: string, isActive: boolean) {
     html: `<div style="display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border-radius:9999px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px rgba(15,23,42,0.28);border:2px solid ${
       isActive ? "#ffffff" : "rgba(255,255,255,0.85)"
     };background:${
-      isActive ? "#4f46e5" : "#0f172a"
+      isActive ? "#0f766e" : "#0f172a"
     };color:#ffffff;transform:${isActive ? "scale(1.1)" : "scale(1)"};transition:all 150ms ease;">${label}</div>`,
     iconSize: [64, 28],
     iconAnchor: [32, 14],
@@ -155,11 +155,11 @@ export default function PropertiesMapView({
                       {item.property.title}
                     </p>
                     <p className="flex items-center gap-1 text-[11px] text-slate-600 line-clamp-1">
-                      <MapPin className="h-3 w-3 text-indigo-600 shrink-0" />
+                      <MapPin className="h-3 w-3 text-teal-700 shrink-0" />
                       {item.property.address}, {item.property.city}
                     </p>
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-xs font-bold text-indigo-600">
+                      <span className="text-xs font-bold text-teal-700">
                         {item.minRent
                           ? `৳${item.minRent.toLocaleString()}/mo`
                           : "View Pricing"}
@@ -172,7 +172,7 @@ export default function PropertiesMapView({
                   </div>
                   <Link
                     href={`/properties/${item.property.id}`}
-                    className="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-indigo-700"
+                    className="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-teal-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-teal-800"
                   >
                     View Property
                     <ArrowRight className="h-3 w-3" />

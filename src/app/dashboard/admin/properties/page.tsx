@@ -49,7 +49,7 @@ export default function AdminPropertiesPage() {
   return (
     <section className="mx-auto max-w-7xl space-y-6 px-4 pb-10 sm:px-6 lg:px-8">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700 dark:text-teal-400">
           Admin workspace
         </p>
         <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight">
@@ -63,7 +63,7 @@ export default function AdminPropertiesPage() {
       <Card className="border-border/60 shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-indigo-600" /> Property directory
+            <Building2 className="h-5 w-5 text-teal-700" /> Property directory
           </CardTitle>
         </CardHeader>
         <CardContent>

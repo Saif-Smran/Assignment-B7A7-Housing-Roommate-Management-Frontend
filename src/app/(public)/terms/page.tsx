@@ -6,7 +6,7 @@ export default function TermsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700">
           Legal
         </p>
         <h1 className="mt-2 font-heading text-4xl font-bold">

@@ -77,8 +77,9 @@ export function PropertyCard({
     ? new Date(property.createdAt).toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
+        timeZone: "UTC",
       })
-    : "Verified Recent";
+    : "Verified";
 
   const propertyHref = `/properties/${property.id}`;
 
@@ -106,20 +107,20 @@ export function PropertyCard({
       onMouseLeave={() => onHoverChange?.(false)}
       className={`group relative overflow-hidden border bg-card transition-all duration-300 flex flex-col justify-between h-full ${
         isHighlighted
-          ? "border-indigo-500 ring-2 ring-indigo-500/30 shadow-xl shadow-indigo-500/10"
-          : "border-border/60 hover:border-indigo-500/40 hover:shadow-xl hover:shadow-indigo-500/5"
+          ? "border-primary ring-2 ring-primary/30 shadow-xl"
+          : "border-border/70 hover:border-primary/45 hover:shadow-lg"
       }`}
     >
       {/* Full-card accessible link overlay */}
       <Link
         href={propertyHref}
         aria-label={`View details for ${property.title}`}
-        className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       />
 
       <div>
-        {/* Card Header Media */}
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+        {/* Unobstructed Airbnb-style Media Header */}
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
           <Image
             src={primaryImg}
             alt={property.title}
@@ -128,12 +129,12 @@ export function PropertyCard({
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             priority={false}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/35 to-transparent pointer-events-none" />
 
-          {/* Badges on Image */}
+          {/* Clean Top Pills */}
           <div className="absolute top-3 left-3 right-12 flex flex-wrap gap-1.5 z-10 pointer-events-none">
-            <Badge className="bg-background/95 text-foreground backdrop-blur-md shadow-sm border-none text-[11px] font-semibold px-2.5 py-0.5">
-              <Building className="h-3 w-3 mr-1 text-indigo-500 inline" />
+            <Badge className="bg-white/95 text-slate-900 backdrop-blur-md shadow-sm border-none text-[11px] font-semibold px-2.5 py-0.5">
+              <Building className="h-3 w-3 mr-1 text-teal-700 inline" />
               {property.propertyType}
             </Badge>
 
@@ -155,7 +156,7 @@ export function PropertyCard({
             )}
           </div>
 
-          {/* Shortlist Heart Button (above card link overlay) */}
+          {/* Shortlist Heart Button */}
           <button
             type="button"
             onClick={handleToggleShortlist}
@@ -168,43 +169,19 @@ export function PropertyCard({
             className={`absolute top-3 right-3 z-20 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
               saved
                 ? "bg-rose-500 border-rose-400 text-white shadow-md"
-                : "bg-black/50 border-white/25 text-white hover:bg-black/75"
+                : "bg-white/90 border-black/10 text-slate-800 hover:bg-white shadow-sm"
             }`}
           >
             <Heart className={`h-4 w-4 ${saved ? "fill-current" : ""}`} />
           </button>
-
-          {/* Price Tag Overlay */}
-          <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white z-10 pointer-events-none">
-            <div>
-              <span className="text-xs font-medium text-zinc-200 block">
-                Rent Starts From
-              </span>
-              <div className="flex items-baseline gap-1">
-                <span className="text-xl font-bold font-heading text-white tracking-tight">
-                  ৳{minRent ? minRent.toLocaleString() : "N/A"}
-                </span>
-                <span className="text-xs text-zinc-200">/ month</span>
-              </div>
-            </div>
-
-            {roomCount > 0 && (
-              <div className="flex items-center gap-1 text-xs bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
-                <Bed className="h-3.5 w-3.5 text-indigo-400" />
-                <span>
-                  {roomCount} {roomCount === 1 ? "Room" : "Rooms"}
-                </span>
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* Card Content Body */}
+        {/* Clean Structured Card Body */}
         <CardContent className="p-5 space-y-3">
           {/* Location & Optional Match % Meta Row */}
           <div className="flex items-center justify-between text-xs text-muted-foreground font-medium gap-2">
             <div className="flex items-center gap-1.5 truncate">
-              <MapPin className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
+              <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
               <span className="truncate">
                 {property.address}, {property.city}
               </span>
@@ -216,7 +193,7 @@ export function PropertyCard({
                   match.score >= 78
                     ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                     : match.score >= 55
-                      ? "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300"
+                      ? "bg-teal-500/15 text-teal-700 dark:text-teal-300"
                       : "bg-muted text-muted-foreground"
                 }`}
               >
@@ -226,10 +203,35 @@ export function PropertyCard({
             )}
           </div>
 
-          {/* Title */}
-          <h3 className="font-heading font-bold text-lg text-foreground line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-            {property.title}
-          </h3>
+          {/* Title + Price Row */}
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="font-heading font-bold text-base sm:text-lg text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+              {property.title}
+            </h3>
+          </div>
+
+          {/* Price + Room Specs */}
+          <div className="flex items-baseline justify-between gap-2">
+            <div className="flex items-baseline gap-1">
+              <span className="text-lg font-extrabold font-heading text-foreground tabular-nums">
+                ৳{minRent ? minRent.toLocaleString("en-US") : "N/A"}
+              </span>
+              <span className="text-xs text-muted-foreground">/ month</span>
+            </div>
+
+            <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+              {roomCount > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <Bed className="h-3.5 w-3.5 text-primary" />
+                  {roomCount} {roomCount === 1 ? "Room" : "Rooms"}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="h-3 w-3 text-primary" />
+                {formattedDate}
+              </span>
+            </div>
+          </div>
 
           {/* Description */}
           {property.description && (
@@ -238,46 +240,39 @@ export function PropertyCard({
             </p>
           )}
 
-          {/* Meta Date & Amenities Chips */}
-          <div className="space-y-2 pt-1">
-            <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-              <Calendar className="h-3 w-3 text-indigo-500" />
-              <span>Listed: {formattedDate}</span>
+          {/* Amenities Chips */}
+          {property.amenities && property.amenities.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-0.5">
+              {property.amenities.slice(0, 3).map((amenity) => (
+                <span
+                  key={amenity}
+                  className="inline-flex items-center text-[10px] font-medium bg-muted/70 text-muted-foreground px-2 py-0.5 rounded-md border border-border/50"
+                >
+                  {amenity}
+                </span>
+              ))}
+              {property.amenities.length > 3 && (
+                <span className="text-[10px] font-medium text-muted-foreground px-1.5 py-0.5">
+                  +{property.amenities.length - 3} more
+                </span>
+              )}
             </div>
-
-            {property.amenities && property.amenities.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {property.amenities.slice(0, 3).map((amenity) => (
-                  <span
-                    key={amenity}
-                    className="inline-flex items-center text-[10px] font-medium bg-muted/60 text-muted-foreground px-2 py-0.5 rounded-md border border-border/40"
-                  >
-                    {amenity}
-                  </span>
-                ))}
-                {property.amenities.length > 3 && (
-                  <span className="text-[10px] font-medium text-muted-foreground px-1.5 py-0.5">
-                    +{property.amenities.length - 3} more
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
+          )}
         </CardContent>
       </div>
 
       {/* Card Footer */}
-      <CardFooter className="p-5 flex items-center justify-between border-t border-border/40 mt-3 pt-3">
+      <CardFooter className="px-5 pb-4 flex items-center justify-between border-t border-border/50 pt-3">
         {property.owner ? (
           <div className="flex items-center gap-2 min-w-0">
-            <div className="h-7 w-7 shrink-0 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs border border-indigo-500/20">
+            <div className="h-7 w-7 shrink-0 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs border border-primary/20">
               {property.owner.fullName.charAt(0)}
             </div>
             <div className="flex flex-col min-w-0">
               <span className="text-[11px] font-semibold text-foreground line-clamp-1">
                 {property.owner.fullName}
               </span>
-              <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-0.5">
+              <span className="text-[9px] text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-0.5">
                 <ShieldCheck className="h-2.5 w-2.5 inline shrink-0" /> Verified
                 Owner
               </span>
@@ -289,7 +284,7 @@ export function PropertyCard({
           </span>
         )}
 
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-indigo-600 group-hover:bg-indigo-700 text-white font-medium text-xs px-3 py-1.5 shadow-sm transition-colors">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-primary group-hover:opacity-90 text-primary-foreground font-medium text-xs px-3 py-1.5 shadow-sm transition-all">
           View Details
           <ArrowRight className="h-3.5 w-3.5" />
         </span>

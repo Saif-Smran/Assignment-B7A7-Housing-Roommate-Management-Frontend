@@ -208,7 +208,7 @@ export default function NewOwnerPropertyPage() {
             (label, index) => (
               <div
                 key={label}
-                className={`rounded-lg border p-3 text-sm ${step === index + 1 ? "border-indigo-500 bg-indigo-500/10 font-semibold" : "text-muted-foreground"}`}
+                className={`rounded-lg border p-3 text-sm ${step === index + 1 ? "border-teal-600 bg-teal-600/10 font-semibold" : "text-muted-foreground"}`}
               >
                 <span className="mr-2">{index + 1}</span>
                 {label}
@@ -437,7 +437,7 @@ export default function NewOwnerPropertyPage() {
                   ))}
                 </div>
                 {statusLabel && (
-                  <div className="flex items-center gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs font-medium text-indigo-600 dark:text-indigo-300">
+                  <div className="flex items-center gap-2 rounded-lg border border-teal-600/30 bg-teal-600/10 px-3 py-2 text-xs font-medium text-teal-700 dark:text-teal-300">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     <span>{statusLabel}</span>
                   </div>

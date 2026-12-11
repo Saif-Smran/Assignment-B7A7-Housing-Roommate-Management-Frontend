@@ -24,13 +24,13 @@ export default function AboutPage() {
       icon: Lock,
       title: "Secure Digital Payments",
       desc: "Integrated with Stripe Checkout for seamless, receipted rent and security deposit transactions with automated records.",
-      color: "text-indigo-600 dark:text-indigo-400 bg-indigo-500/10",
+      color: "text-teal-700 dark:text-teal-400 bg-teal-600/10",
     },
     {
       icon: Users2,
       title: "Compatible Roommate Matching",
       desc: "Empowering students and professionals to find like-minded roommates based on lifestyle, cleanliness, and budget preferences.",
-      color: "text-purple-600 dark:text-purple-400 bg-purple-500/10",
+      color: "text-amber-600 dark:text-amber-400 bg-amber-500/10",
     },
     {
       icon: Zap,
@@ -85,18 +85,18 @@ export default function AboutPage() {
   return (
     <div className="flex flex-col w-full">
       {/* 1. Hero Header Section */}
-      <section className="relative overflow-hidden pt-16 pb-20 md:pt-24 md:pb-28 bg-gradient-to-b from-indigo-50/60 via-background to-background dark:from-indigo-950/20">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[300px] bg-gradient-to-tr from-indigo-500/15 to-purple-500/15 blur-[120px] rounded-full pointer-events-none" />
+      <section className="relative overflow-hidden pt-16 pb-20 md:pt-24 md:pb-28 bg-gradient-to-b from-teal-50/60 via-background to-background dark:from-teal-950/20">
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[300px] bg-gradient-to-tr from-teal-600/15 to-emerald-500/15 blur-[120px] rounded-full pointer-events-none" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center space-y-6 max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 backdrop-blur-md shadow-sm">
+          <div className="inline-flex items-center gap-2 rounded-full border border-teal-600/20 bg-teal-600/10 px-3.5 py-1 text-xs font-semibold text-teal-700 dark:text-teal-400 backdrop-blur-md shadow-sm">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Our Story & Mission</span>
           </div>
 
           <h1 className="font-heading text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl text-foreground leading-tight">
             Transforming How People{" "}
-            <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-teal-700 via-teal-600 to-pink-600 bg-clip-text text-transparent">
               Live & Share Spaces
             </span>
           </h1>
@@ -142,7 +142,7 @@ export default function AboutPage() {
 
               <div className="grid grid-cols-2 gap-4 pt-2">
                 <div className="p-4 rounded-2xl bg-muted/40 border border-border/50">
-                  <span className="font-heading font-extrabold text-2xl sm:text-3xl text-indigo-600 dark:text-indigo-400">
+                  <span className="font-heading font-extrabold text-2xl sm:text-3xl text-teal-700 dark:text-teal-400">
                     100%
                   </span>
                   <p className="text-xs text-muted-foreground mt-1 font-medium">
@@ -150,7 +150,7 @@ export default function AboutPage() {
                   </p>
                 </div>
                 <div className="p-4 rounded-2xl bg-muted/40 border border-border/50">
-                  <span className="font-heading font-extrabold text-2xl sm:text-3xl text-purple-600 dark:text-purple-400">
+                  <span className="font-heading font-extrabold text-2xl sm:text-3xl text-amber-600 dark:text-amber-400">
                     0 ৳
                   </span>
                   <p className="text-xs text-muted-foreground mt-1 font-medium">
@@ -189,7 +189,7 @@ export default function AboutPage() {
           <div className="text-center space-y-3 max-w-2xl mx-auto mb-16">
             <Badge
               variant="outline"
-              className="text-xs px-3 py-1 font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 border-indigo-500/30"
+              className="text-xs px-3 py-1 font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400 border-teal-600/30"
             >
               Our Core Principles
             </Badge>
@@ -208,7 +208,7 @@ export default function AboutPage() {
               return (
                 <Card
                   key={val.title}
-                  className="rounded-3xl border border-border/60 bg-card p-6 space-y-3 hover:border-indigo-500/40 hover:shadow-lg transition-all"
+                  className="rounded-3xl border border-border/60 bg-card p-6 space-y-3 hover:border-teal-600/40 hover:shadow-lg transition-all"
                 >
                   <div
                     className={`h-11 w-11 rounded-2xl flex items-center justify-center ${val.color}`}
@@ -247,9 +247,9 @@ export default function AboutPage() {
             {milestones.map((m) => (
               <div
                 key={m.year}
-                className="p-6 rounded-3xl border border-border/60 bg-card/60 relative overflow-hidden space-y-2 hover:border-indigo-500/30 transition-all"
+                className="p-6 rounded-3xl border border-border/60 bg-card/60 relative overflow-hidden space-y-2 hover:border-teal-600/30 transition-all"
               >
-                <div className="inline-block font-heading font-extrabold text-2xl text-indigo-600 dark:text-indigo-400">
+                <div className="inline-block font-heading font-extrabold text-2xl text-teal-700 dark:text-teal-400">
                   {m.year}
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -267,7 +267,7 @@ export default function AboutPage() {
           <div className="text-center space-y-3 max-w-2xl mx-auto mb-16">
             <Badge
               variant="outline"
-              className="text-xs px-3 py-1 font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400 border-purple-500/30"
+              className="text-xs px-3 py-1 font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400 border-amber-500/30"
             >
               The People Behind The Platform
             </Badge>
@@ -283,7 +283,7 @@ export default function AboutPage() {
             {team.map((member) => (
               <Card
                 key={member.name}
-                className="overflow-hidden rounded-3xl border border-border/60 bg-card hover:border-indigo-500/30 hover:shadow-xl transition-all"
+                className="overflow-hidden rounded-3xl border border-border/60 bg-card hover:border-teal-600/30 hover:shadow-xl transition-all"
               >
                 <div className="relative aspect-[4/3] w-full bg-muted">
                   <Image
@@ -298,7 +298,7 @@ export default function AboutPage() {
                   <h3 className="font-heading font-bold text-lg text-foreground">
                     {member.name}
                   </h3>
-                  <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">
                     {member.role}
                   </p>
                   <p className="text-xs text-muted-foreground leading-relaxed pt-1">
@@ -314,7 +314,7 @@ export default function AboutPage() {
       {/* 6. Call To Action Banner */}
       <section className="py-16 md:py-20 bg-background border-t border-border/40">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-800 p-8 sm:p-12 md:p-16 text-white shadow-2xl">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-teal-700 via-teal-700 to-amber-800 p-8 sm:p-12 md:p-16 text-white shadow-2xl">
             <div className="relative z-10 max-w-2xl space-y-5">
               <h2 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
                 Ready to Experience Transparent Housing?
@@ -327,7 +327,7 @@ export default function AboutPage() {
                 <Button
                   asChild
                   size="lg"
-                  className="rounded-2xl bg-white text-indigo-700 hover:bg-zinc-100 font-bold text-sm shadow-lg gap-2"
+                  className="rounded-2xl bg-white text-teal-700 hover:bg-zinc-100 font-bold text-sm shadow-lg gap-2"
                 >
                   <Link href="/properties">
                     <Search className="h-4 w-4" />

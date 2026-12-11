@@ -148,7 +148,7 @@ export function RoomViewingDialog({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/80 px-6 py-4 bg-muted/30">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <Eye className="h-4.5 w-4.5" />
             </div>
             <div>
@@ -167,7 +167,7 @@ export function RoomViewingDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             aria-label="Close viewing dialog"
           >
             <X className="h-5 w-5" />
@@ -214,7 +214,7 @@ export function RoomViewingDialog({
             <Button
               type="button"
               onClick={onClose}
-              className="w-full rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-medium"
+              className="w-full rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-medium"
             >
               Done & Return
             </Button>
@@ -234,7 +234,7 @@ export function RoomViewingDialog({
                   htmlFor="preferred-date"
                   className="text-xs font-semibold text-foreground flex items-center gap-1"
                 >
-                  <CalendarIcon className="h-3.5 w-3.5 text-purple-500" />
+                  <CalendarIcon className="h-3.5 w-3.5 text-amber-500" />
                   Select Date
                 </label>
                 <Input
@@ -252,14 +252,14 @@ export function RoomViewingDialog({
                   htmlFor="preferred-time"
                   className="text-xs font-semibold text-foreground flex items-center gap-1"
                 >
-                  <Clock className="h-3.5 w-3.5 text-purple-500" />
+                  <Clock className="h-3.5 w-3.5 text-amber-500" />
                   Time Slot
                 </label>
                 <select
                   id="preferred-time"
                   value={preferredTime}
                   onChange={(e) => setPreferredTime(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-border/70 bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full h-10 rounded-xl border border-border/70 bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500"
                 >
                   <option value="10:00 AM">
                     Morning (10:00 AM - 11:30 AM)
@@ -280,7 +280,7 @@ export function RoomViewingDialog({
                 htmlFor="viewing-phone"
                 className="text-xs font-semibold text-foreground flex items-center gap-1"
               >
-                <Phone className="h-3.5 w-3.5 text-purple-500" />
+                <Phone className="h-3.5 w-3.5 text-amber-500" />
                 Phone Number (for SMS & confirmation call)
               </label>
               <Input
@@ -306,7 +306,7 @@ export function RoomViewingDialog({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="E.g., I'd like to check room ventilation and kitchen amenities during the visit..."
-                className="w-full rounded-xl border border-border/70 bg-background p-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+                className="w-full rounded-xl border border-border/70 bg-background p-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
               />
             </div>
 
@@ -322,7 +322,7 @@ export function RoomViewingDialog({
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 rounded-xl text-xs h-10 bg-purple-600 hover:bg-purple-700 text-white font-medium gap-1.5"
+                className="flex-1 rounded-xl text-xs h-10 bg-amber-600 hover:bg-amber-700 text-white font-medium gap-1.5"
               >
                 {isSubmitting ? (
                   <>

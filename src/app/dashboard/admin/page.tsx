@@ -84,7 +84,7 @@ export default function AdminOverviewPage() {
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-600/10 px-3 py-1 text-xs font-semibold text-teal-700 dark:text-teal-400 border border-teal-600/20">
             <ShieldCheck className="h-3.5 w-3.5" />
             System Administration
           </div>
@@ -100,14 +100,14 @@ export default function AdminOverviewPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm" className="rounded-xl">
             <Link href="/dashboard/admin/users">
-              <Users className="mr-1.5 h-3.5 w-3.5 text-indigo-600" />
+              <Users className="mr-1.5 h-3.5 w-3.5 text-teal-700" />
               Manage Users
             </Link>
           </Button>
           <Button
             asChild
             size="sm"
-            className="rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
+            className="rounded-xl bg-teal-700 text-white hover:bg-teal-800"
           >
             <Link href="/dashboard/admin/properties">
               <Building2 className="mr-1.5 h-3.5 w-3.5" />
@@ -150,7 +150,7 @@ export default function AdminOverviewPage() {
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Total Users
             </CardTitle>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600/10 text-teal-700 dark:text-teal-400">
               <Users className="h-4 w-4" />
             </div>
           </CardHeader>
@@ -174,7 +174,7 @@ export default function AdminOverviewPage() {
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Properties
             </CardTitle>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600/10 text-teal-700 dark:text-teal-400">
               <Building2 className="h-4 w-4" />
             </div>
           </CardHeader>
@@ -187,7 +187,7 @@ export default function AdminOverviewPage() {
               )}
             </p>
             <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-              <span className="font-semibold text-blue-600 dark:text-blue-400">
+              <span className="font-semibold text-teal-700 dark:text-teal-400">
                 {stats?.properties?.active ?? 0} Active
               </span>{" "}
               · {stats?.properties?.inactive ?? 0} Inactive
@@ -223,7 +223,7 @@ export default function AdminOverviewPage() {
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Applications
             </CardTitle>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <FileText className="h-4 w-4" />
             </div>
           </CardHeader>
@@ -263,7 +263,7 @@ export default function AdminOverviewPage() {
             <CardTitle className="text-sm">User role distribution</CardTitle>
             <Link
               href="/dashboard/admin/users"
-              className="text-xs font-medium text-indigo-600 hover:underline inline-flex items-center gap-1"
+              className="text-xs font-medium text-teal-700 hover:underline inline-flex items-center gap-1"
             >
               Manage <ArrowRight className="h-3 w-3" />
             </Link>
@@ -397,7 +397,7 @@ export default function AdminOverviewPage() {
             </div>
             <Link
               href="/dashboard/admin/users"
-              className="text-xs font-medium text-indigo-600 hover:underline inline-flex items-center gap-1"
+              className="text-xs font-medium text-teal-700 hover:underline inline-flex items-center gap-1"
             >
               View all <ArrowRight className="h-3 w-3" />
             </Link>
@@ -449,7 +449,7 @@ export default function AdminOverviewPage() {
             </div>
             <Link
               href="/dashboard/admin/properties"
-              className="text-xs font-medium text-indigo-600 hover:underline inline-flex items-center gap-1"
+              className="text-xs font-medium text-teal-700 hover:underline inline-flex items-center gap-1"
             >
               Moderate all <ArrowRight className="h-3 w-3" />
             </Link>

@@ -121,7 +121,7 @@ export default function OwnerPropertiesPage() {
                       <td className="p-3 font-medium">
                         <Link
                           href={`/dashboard/owner/properties/${property.id}`}
-                          className="flex items-center gap-2 hover:text-indigo-600"
+                          className="flex items-center gap-2 hover:text-teal-700"
                         >
                           <Building2 className="h-4 w-4" />
                           {property.title}

@@ -46,7 +46,7 @@ const PropertyMap = dynamic(() => import("@/components/room/property-map"), {
   ssr: false,
   loading: () => (
     <div className="aspect-[16/7] w-full rounded-2xl bg-muted/40 animate-pulse flex flex-col items-center justify-center text-muted-foreground text-xs gap-2">
-      <MapPin className="h-6 w-6 text-indigo-500 animate-bounce" />
+      <MapPin className="h-6 w-6 text-teal-600 animate-bounce" />
       <span>Loading Interactive Map...</span>
     </div>
   ),
@@ -234,7 +234,7 @@ export function RoomDetailsContent({
         {/* Property Header Banner */}
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className="bg-indigo-600 text-white font-medium text-xs px-2.5 py-0.5">
+            <Badge className="bg-teal-700 text-white font-medium text-xs px-2.5 py-0.5">
               {property.propertyType}
             </Badge>
             {availableRoomsCount > 0 ? (
@@ -247,7 +247,7 @@ export function RoomDetailsContent({
               </Badge>
             )}
             <Badge variant="secondary" className="text-xs gap-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-indigo-500" />
+              <ShieldCheck className="h-3.5 w-3.5 text-teal-600" />
               Verified Listing
             </Badge>
           </div>
@@ -258,7 +258,7 @@ export function RoomDetailsContent({
 
           <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5 font-medium text-foreground">
-              <MapPin className="h-4 w-4 text-indigo-500 shrink-0" />
+              <MapPin className="h-4 w-4 text-teal-600 shrink-0" />
               {property.address}, {property.city}
               {property.state ? `, ${property.state}` : ""}, {property.country}
               {property.zipCode ? ` - ${property.zipCode}` : ""}
@@ -283,7 +283,7 @@ export function RoomDetailsContent({
             {/* Quick Specs Highlight Box */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="rounded-2xl border border-border/70 bg-card p-4 text-center space-y-1">
-                <Bed className="h-5 w-5 text-indigo-500 mx-auto" />
+                <Bed className="h-5 w-5 text-teal-600 mx-auto" />
                 <span className="text-[11px] text-muted-foreground block">
                   Total Units
                 </span>
@@ -293,7 +293,7 @@ export function RoomDetailsContent({
               </div>
 
               <div className="rounded-2xl border border-border/70 bg-card p-4 text-center space-y-1">
-                <Users className="h-5 w-5 text-purple-500 mx-auto" />
+                <Users className="h-5 w-5 text-amber-500 mx-auto" />
                 <span className="text-[11px] text-muted-foreground block">
                   Capacity
                 </span>
@@ -326,7 +326,7 @@ export function RoomDetailsContent({
             {/* Property Description */}
             <div className="space-y-3 rounded-2xl border border-border/70 bg-card p-6">
               <h2 className="font-heading text-lg font-bold text-foreground flex items-center gap-2">
-                <FileText className="h-5 w-5 text-indigo-500" />
+                <FileText className="h-5 w-5 text-teal-600" />
                 About This Property
               </h2>
               <div className="text-sm text-muted-foreground leading-relaxed space-y-3">
@@ -350,7 +350,7 @@ export function RoomDetailsContent({
               <div className="space-y-4 rounded-2xl border border-border/70 bg-card p-6">
                 <div>
                   <h2 className="font-heading text-lg font-bold text-foreground flex items-center gap-2">
-                    <Bed className="h-5 w-5 text-indigo-500" />
+                    <Bed className="h-5 w-5 text-teal-600" />
                     Available Room Units ({property.rooms.length})
                   </h2>
                   <p className="text-xs text-muted-foreground">
@@ -368,7 +368,7 @@ export function RoomDetailsContent({
                         onClick={() => setSelectedRoom(room)}
                         className={`text-left cursor-pointer rounded-xl border p-4 transition-all ${
                           isSelected
-                            ? "border-indigo-600 bg-indigo-500/5 ring-2 ring-indigo-500/20 shadow-md"
+                            ? "border-teal-700 bg-teal-600/5 ring-2 ring-teal-600/20 shadow-md"
                             : "border-border/70 bg-muted/20 hover:bg-muted/50"
                         }`}
                       >
@@ -399,7 +399,7 @@ export function RoomDetailsContent({
                             <span className="text-[10px] text-muted-foreground block">
                               Monthly Rent
                             </span>
-                            <span className="font-heading font-extrabold text-indigo-600 dark:text-indigo-400 text-base">
+                            <span className="font-heading font-extrabold text-teal-700 dark:text-teal-400 text-base">
                               ৳{room.rentAmount.toLocaleString()}
                             </span>
                           </div>
@@ -430,7 +430,7 @@ export function RoomDetailsContent({
             {/* Amenities Grid */}
             <div className="space-y-4 rounded-2xl border border-border/70 bg-card p-6">
               <h2 className="font-heading text-lg font-bold text-foreground flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-indigo-500" />
+                <Sparkles className="h-5 w-5 text-teal-600" />
                 Amenities & Features
               </h2>
 
@@ -443,7 +443,7 @@ export function RoomDetailsContent({
                         key={amenity}
                         className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-3 hover:bg-muted/40 transition-colors"
                       >
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-600/10 text-teal-700 dark:text-teal-400">
                           <Icon className="h-4 w-4" />
                         </div>
                         <span className="text-xs font-semibold text-foreground">
@@ -464,7 +464,7 @@ export function RoomDetailsContent({
             {/* House Rules & Policies */}
             <div className="space-y-4 rounded-2xl border border-border/70 bg-card p-6">
               <h2 className="font-heading text-lg font-bold text-foreground flex items-center gap-2">
-                <Shield className="h-5 w-5 text-indigo-500" />
+                <Shield className="h-5 w-5 text-teal-600" />
                 House Rules & Policies
               </h2>
 
@@ -526,7 +526,7 @@ export function RoomDetailsContent({
             <div className="space-y-4 rounded-2xl border border-border/70 bg-card p-6">
               <div>
                 <h2 className="font-heading text-lg font-bold text-foreground flex items-center gap-2">
-                  <Navigation className="h-5 w-5 text-indigo-500" />
+                  <Navigation className="h-5 w-5 text-teal-600" />
                   Location & Neighborhood Map
                 </h2>
                 <p className="text-xs text-muted-foreground">
@@ -562,7 +562,7 @@ export function RoomDetailsContent({
           <section className="pt-12 border-t border-border/60 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>Nearby & Comparable</span>
                 </div>

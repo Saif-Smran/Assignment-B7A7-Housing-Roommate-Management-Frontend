@@ -155,7 +155,7 @@ export function RoomApplicationDialog({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/80 px-6 py-4 bg-muted/30">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600/10 text-teal-700 dark:text-teal-400">
               <Sparkles className="h-4.5 w-4.5" />
             </div>
             <div>
@@ -174,7 +174,7 @@ export function RoomApplicationDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
             aria-label="Close application dialog"
           >
             <X className="h-5 w-5" />
@@ -223,7 +223,7 @@ export function RoomApplicationDialog({
             <Button
               type="button"
               onClick={onClose}
-              className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium"
+              className="w-full rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-medium"
             >
               Done & Return
             </Button>
@@ -250,7 +250,7 @@ export function RoomApplicationDialog({
                   id="room-select"
                   value={targetRoomId}
                   onChange={(e) => setTargetRoomId(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-border/70 bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full h-10 rounded-xl border border-border/70 bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-teal-600"
                 >
                   {property.rooms.map((room) => (
                     <option key={room.id} value={room.id}>
@@ -278,7 +278,7 @@ export function RoomApplicationDialog({
                   <span className="text-[11px] text-muted-foreground block">
                     Monthly Rent
                   </span>
-                  <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                  <span className="text-xs font-bold text-teal-700 dark:text-teal-400">
                     ৳{currentRoom.rentAmount.toLocaleString()}
                   </span>
                 </div>
@@ -292,7 +292,7 @@ export function RoomApplicationDialog({
                   htmlFor="move-in-date"
                   className="text-xs font-semibold text-foreground flex items-center gap-1"
                 >
-                  <Calendar className="h-3.5 w-3.5 text-indigo-500" />
+                  <Calendar className="h-3.5 w-3.5 text-teal-600" />
                   Expected Move-in Date
                 </label>
                 <Input
@@ -310,14 +310,14 @@ export function RoomApplicationDialog({
                   htmlFor="duration-select"
                   className="text-xs font-semibold text-foreground flex items-center gap-1"
                 >
-                  <Clock className="h-3.5 w-3.5 text-indigo-500" />
+                  <Clock className="h-3.5 w-3.5 text-teal-600" />
                   Stay Duration
                 </label>
                 <select
                   id="duration-select"
                   value={durationMonths}
                   onChange={(e) => setDurationMonths(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-border/70 bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full h-10 rounded-xl border border-border/70 bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-teal-600"
                 >
                   <option value="3">3 Months</option>
                   <option value="6">6 Months</option>
@@ -341,7 +341,7 @@ export function RoomApplicationDialog({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Tell the host a bit about yourself (occupation, habits, preferred lease terms)..."
-                className="w-full rounded-xl border border-border/70 bg-background p-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                className="w-full rounded-xl border border-border/70 bg-background p-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-teal-600 resize-none"
               />
             </div>
 
@@ -357,7 +357,7 @@ export function RoomApplicationDialog({
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 rounded-xl text-xs h-10 bg-indigo-600 hover:bg-indigo-700 text-white font-medium gap-1.5"
+                className="flex-1 rounded-xl text-xs h-10 bg-teal-700 hover:bg-teal-800 text-white font-medium gap-1.5"
               >
                 {isSubmitting ? (
                   <>

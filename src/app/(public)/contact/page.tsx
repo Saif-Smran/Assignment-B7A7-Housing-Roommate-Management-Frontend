@@ -56,7 +56,7 @@ export default function ContactPage() {
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
       <section className="space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700 dark:text-teal-400">
           Support
         </p>
         <h1 className="font-heading text-4xl font-bold tracking-tight">
@@ -69,7 +69,7 @@ export default function ContactPage() {
         </p>
         <div className="space-y-3 pt-4 text-sm">
           <div className="flex items-center gap-3">
-            <Mail className="h-4 w-4 text-indigo-600 shrink-0" />
+            <Mail className="h-4 w-4 text-teal-700 shrink-0" />
             <span>{SUPPORT_EMAIL}</span>
             <button
               type="button"
@@ -81,11 +81,11 @@ export default function ContactPage() {
             </button>
           </div>
           <p className="flex items-center gap-3">
-            <Phone className="h-4 w-4 text-indigo-600 shrink-0" /> +880 1700
+            <Phone className="h-4 w-4 text-teal-700 shrink-0" /> +880 1700
             000000
           </p>
           <p className="flex items-center gap-3">
-            <MapPin className="h-4 w-4 text-indigo-600 shrink-0" /> Dhanmondi,
+            <MapPin className="h-4 w-4 text-teal-700 shrink-0" /> Dhanmondi,
             Dhaka 1205, Bangladesh
           </p>
         </div>
@@ -106,7 +106,7 @@ export default function ContactPage() {
                   If your mail client didn&apos;t open automatically,{" "}
                   <a
                     href={preparedMailto}
-                    className="font-semibold text-indigo-600 dark:text-indigo-400 underline"
+                    className="font-semibold text-teal-700 dark:text-teal-400 underline"
                   >
                     click here to launch it
                   </a>{" "}
@@ -156,7 +156,7 @@ export default function ContactPage() {
             </Field>
             <Button
               type="submit"
-              className="bg-indigo-600 text-white hover:bg-indigo-700"
+              className="bg-teal-700 text-white hover:bg-teal-800"
             >
               <Send className="mr-2 h-4 w-4" /> Compose Support Email
             </Button>

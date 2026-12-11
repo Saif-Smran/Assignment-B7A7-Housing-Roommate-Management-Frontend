@@ -84,7 +84,7 @@ export default function TenantViewingsPage() {
             <Card key={viewing.id}>
               <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
                 <div className="flex gap-3">
-                  <CalendarClock className="mt-1 h-5 w-5 text-indigo-600" />
+                  <CalendarClock className="mt-1 h-5 w-5 text-teal-700" />
                   <div>
                     <p className="font-medium">
                       {propertyTitles[viewing.propertyId] ||

@@ -115,7 +115,7 @@ export default function OwnerMaintenancePage() {
                 <CardContent className="space-y-4 pt-6">
                   <div className="flex flex-wrap justify-between gap-3">
                     <div className="flex gap-3">
-                      <Hammer className="mt-1 h-5 w-5 text-indigo-600" />
+                      <Hammer className="mt-1 h-5 w-5 text-teal-700" />
                       <div>
                         <p className="font-medium">{request.title}</p>
                         <p className="text-sm text-muted-foreground">

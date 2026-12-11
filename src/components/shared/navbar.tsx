@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { GradientText, Button as PuiButton, StatusDot } from "performative-ui";
 import * as React from "react";
 import { toast } from "react-toastify";
 import { ShortlistDrawer } from "@/components/room/shortlist-drawer";
@@ -102,20 +103,19 @@ export function Navbar() {
             aria-label="UrbanMatch home"
             className="flex items-center gap-2.5 group transition-transform active:scale-95"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 text-white shadow-md shadow-indigo-500/20 group-hover:shadow-indigo-500/35 transition-all">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-teal-700 via-teal-600 to-emerald-600 text-white shadow-md shadow-teal-700/20 group-hover:shadow-teal-700/35 transition-all">
               <Building2 className="h-5.5 w-5.5 transition-transform group-hover:scale-110" />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
                 <span className="font-heading text-xl font-bold tracking-tight text-foreground">
                   Urban
-                  <span className="text-indigo-600 dark:text-indigo-400">
-                    Match
-                  </span>
+                  <GradientText>Match</GradientText>
                 </span>
               </div>
-              <span className="text-[10px] font-medium text-muted-foreground -mt-1 hidden sm:inline-block">
-                Housing & Roommates
+              <span className="text-[10px] font-medium text-muted-foreground -mt-1 hidden sm:inline-flex items-center gap-1.5">
+                <StatusDot />
+                Housing &amp; Roommates
               </span>
             </div>
           </Link>
@@ -142,7 +142,7 @@ export function Navbar() {
                   }`}
                 >
                   <Icon
-                    className={`h-3.5 w-3.5 ${isActive ? "text-indigo-600 dark:text-indigo-400" : ""}`}
+                    className={`h-3.5 w-3.5 ${isActive ? "text-primary" : ""}`}
                   />
                   <span>{link.label}</span>
                 </Link>
@@ -181,9 +181,9 @@ export function Navbar() {
                     onClick={() => setUserMenuOpen((open) => !open)}
                     aria-expanded={userMenuOpen}
                     aria-haspopup="menu"
-                    className="flex items-center gap-2 rounded-full border border-border/60 bg-muted/40 px-3 py-1.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    className="flex items-center gap-2 rounded-full border border-border/60 bg-muted/40 px-3 py-1.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    <UserCircle className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                    <UserCircle className="h-4 w-4 text-primary" />
                     <span className="max-w-32 truncate text-xs font-semibold">
                       {user.fullName || user.email || "Signed in"}
                     </span>
@@ -205,7 +205,7 @@ export function Navbar() {
                         onClick={() => setUserMenuOpen(false)}
                         className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium hover:bg-muted"
                       >
-                        <LayoutDashboard className="h-4 w-4 text-indigo-600" />
+                        <LayoutDashboard className="h-4 w-4 text-primary" />
                         Dashboard
                       </Link>
                       <Link
@@ -214,7 +214,7 @@ export function Navbar() {
                         onClick={() => setUserMenuOpen(false)}
                         className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium hover:bg-muted"
                       >
-                        <UserCircle className="h-4 w-4 text-indigo-600" />
+                        <UserCircle className="h-4 w-4 text-primary" />
                         My profile
                       </Link>
                     </div>
@@ -237,24 +237,23 @@ export function Navbar() {
                   asChild
                   variant="ghost"
                   size="sm"
-                  className="gap-1.5 rounded-full text-xs font-medium hover:bg-indigo-500/10 hover:text-indigo-600"
+                  className="gap-1.5 rounded-full text-xs font-medium hover:bg-primary/10 hover:text-primary"
                 >
                   <Link href="/login">
                     <LogIn className="h-3.5 w-3.5" />
                     Sign In
                   </Link>
                 </Button>
-                <Button
-                  asChild
-                  variant="outline"
+                <PuiButton
+                  as={Link}
+                  href="/register"
+                  variant="glow"
                   size="sm"
-                  className="gap-1.5 rounded-full border-indigo-500/20 text-xs font-medium text-indigo-600 dark:text-indigo-400"
+                  sparkle
+                  className="rounded-full"
                 >
-                  <Link href="/register">
-                    <UserPlus className="h-3.5 w-3.5" />
-                    Register
-                  </Link>
-                </Button>
+                  Get Started
+                </PuiButton>
               </>
             )}
           </div>
@@ -314,7 +313,7 @@ export function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
-                        ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold"
+                        ? "bg-primary/10 text-primary font-semibold"
                         : "text-muted-foreground hover:bg-accent hover:text-foreground"
                     }`}
                   >
@@ -332,7 +331,7 @@ export function Navbar() {
                 {isAuthenticated && user ? (
                   <>
                     <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/40 px-3 py-2 text-sm">
-                      <UserCircle className="h-4 w-4 text-indigo-600" />
+                      <UserCircle className="h-4 w-4 text-primary" />
                       <span className="truncate font-semibold">
                         {user.fullName || user.email || "Signed in"}
                       </span>

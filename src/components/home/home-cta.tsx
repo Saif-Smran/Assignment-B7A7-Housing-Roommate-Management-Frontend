@@ -6,18 +6,21 @@ import {
   PlusCircle,
   Search,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import {
+  Aurora,
+  EyebrowPill,
+  GradientText,
+  Button as PuiButton,
+} from "performative-ui";
 import * as React from "react";
-import { Button } from "@/components/ui/button";
 
 const Lottie = dynamic(() => import("lottie-react").then((mod) => mod.Lottie), {
   ssr: false,
 });
 
-// Key Handover & Celebration Lottie Vector
 const ctaCelebrationLottie = {
   v: "5.7.4",
   fr: 30,
@@ -158,60 +161,66 @@ export function HomeCta() {
   return (
     <section className="py-16 md:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-800 p-8 sm:p-12 md:p-16 text-white shadow-2xl">
-          {/* Background Ambient Glow */}
-          <div className="absolute top-0 right-0 -mt-12 -mr-12 h-80 w-80 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-pink-500/10 blur-3xl pointer-events-none" />
+        <div
+          data-theme="dark"
+          className="dark relative overflow-hidden rounded-3xl border border-teal-500/20 bg-[#0b2422] p-8 sm:p-12 md:p-16 text-white shadow-2xl"
+        >
+          <Aurora
+            blobs={[
+              { color: "rgba(15, 118, 110, 0.45)", x: 10, y: 20, size: 50 },
+              { color: "rgba(20, 184, 166, 0.28)", x: 75, y: 15, size: 46 },
+              { color: "rgba(217, 119, 6, 0.24)", x: 50, y: 78, size: 42 },
+            ]}
+          />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-            {/* Left Content */}
             <div className="lg:col-span-8 space-y-6 text-left">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-md px-3.5 py-1 text-xs font-semibold text-white">
-                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-                <span>Ready to find your space or rent out rooms?</span>
-              </div>
+              <EyebrowPill>
+                Ready to find your space or rent out rooms?
+              </EyebrowPill>
 
               <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
-                Join 1,200+ Happy Renters & Verified Landlords Today
+                Join 1,200+ Renters &amp;{" "}
+                <GradientText>Verified Landlords</GradientText> Today
               </h2>
 
-              <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl">
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
                 Experience transparent room booking, roommate compatibility
                 matching, and instant Stripe payments without broker fees.
               </p>
 
               <div className="flex flex-wrap gap-3 pt-2">
-                <Button
-                  asChild
+                <PuiButton
+                  as={Link}
+                  href="/properties"
+                  variant="glow"
                   size="lg"
-                  className="rounded-2xl bg-white text-indigo-700 hover:bg-zinc-100 font-bold text-sm shadow-xl gap-2 cursor-pointer"
+                  sparkle
+                  className="!rounded-2xl text-sm"
                 >
-                  <Link href="/properties">
-                    <Search className="h-4 w-4" />
-                    Browse Available Rooms
-                  </Link>
-                </Button>
+                  <Search className="h-4 w-4" />
+                  Browse Available Rooms
+                </PuiButton>
 
-                <Button
-                  asChild
+                <PuiButton
+                  as={Link}
+                  href="/register?role=OWNER"
+                  variant="ghost"
                   size="lg"
-                  variant="outline"
-                  className="rounded-2xl border-white/40 bg-white/10 text-white hover:bg-white/20 font-semibold text-sm backdrop-blur-md cursor-pointer"
+                  className="!rounded-2xl text-sm"
                 >
-                  <Link href="/register?role=OWNER">
-                    <PlusCircle className="h-4 w-4 mr-2" />
-                    List Your Property
-                  </Link>
-                </Button>
+                  <PlusCircle className="h-4 w-4" />
+                  List Your Property
+                </PuiButton>
               </div>
 
-              <div className="flex flex-wrap items-center gap-6 pt-2 text-xs text-white/80">
+              <div className="flex flex-wrap items-center gap-6 pt-2 text-xs text-slate-300">
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-emerald-300" />
+                  <ShieldCheck className="h-4 w-4 text-emerald-400" />
                   100% Verified Listings
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                   Zero Broker Commission
                 </span>
                 <span className="flex items-center gap-1.5">
@@ -221,7 +230,6 @@ export function HomeCta() {
               </div>
             </div>
 
-            {/* Right Lottie Animation */}
             <div className="lg:col-span-4 flex items-center justify-center">
               <div className="relative w-48 h-48 sm:w-60 sm:h-60 flex items-center justify-center">
                 {mounted ? (
@@ -229,7 +237,7 @@ export function HomeCta() {
                     src={ctaCelebrationLottie}
                     loop={true}
                     autoplay={true}
-                    className="w-full h-full drop-shadow-[0_15px_35px_rgba(0,0,0,0.3)]"
+                    className="w-full h-full drop-shadow-[0_15px_35px_rgba(0,0,0,0.45)]"
                   />
                 ) : (
                   <div className="w-32 h-32 rounded-full bg-white/10 flex items-center justify-center">

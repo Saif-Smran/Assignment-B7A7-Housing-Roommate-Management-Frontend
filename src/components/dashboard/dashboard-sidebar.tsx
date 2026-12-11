@@ -146,7 +146,7 @@ export function DashboardSidebar() {
           aria-label="UrbanMatch home"
           className="flex items-center gap-2 rounded-lg outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ShieldCheck className="h-5 w-5 text-indigo-600" />
+          <ShieldCheck className="h-5 w-5 text-teal-700" />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">UrbanMatch</p>
             <p className="truncate text-xs text-muted-foreground">

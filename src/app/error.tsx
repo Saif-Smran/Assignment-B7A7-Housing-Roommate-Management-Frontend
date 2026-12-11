@@ -37,7 +37,7 @@ export default function RootError({
         <Button
           type="button"
           onClick={() => reset()}
-          className="gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white"
+          className="gap-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white"
         >
           <RotateCcw className="h-4 w-4" /> Try again
         </Button>

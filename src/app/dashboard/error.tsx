@@ -23,7 +23,7 @@ export default function DashboardError({
       </p>
       <Button
         onClick={() => reset()}
-        className="mt-6 gap-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
+        className="mt-6 gap-2 rounded-xl bg-teal-700 text-white hover:bg-teal-800"
       >
         <RotateCcw className="h-4 w-4" /> Reload dashboard
       </Button>

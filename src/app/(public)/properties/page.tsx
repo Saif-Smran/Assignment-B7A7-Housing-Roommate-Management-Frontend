@@ -5,13 +5,13 @@ import {
   ChevronsRight,
   FilterX,
   MoreHorizontal,
-  Sparkles,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getProperties } from "@/api/properties.api";
 import { PropertiesExplorer } from "@/components/room/properties-explorer";
+import { PropertiesHeroBanner } from "@/components/room/properties-hero-banner";
 import { RoomsFilterBar } from "@/components/room/rooms-filter-bar";
 import { Button } from "@/components/ui/button";
 import type { PropertyDetails } from "@/interfaces";
@@ -144,27 +144,7 @@ export default async function PropertiesPage({
     <div className="min-h-screen bg-background text-foreground pb-20 pt-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header Hero Section */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="flex h-6 items-center gap-1.5 rounded-full bg-indigo-500/10 px-3 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-              <Sparkles className="h-3 w-3" />
-              Verified Accommodations
-            </span>
-          </div>
-
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h1 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-                Find Your Ideal Room & Living Space
-              </h1>
-              <p className="text-sm sm:text-base text-muted-foreground mt-1 max-w-2xl">
-                Browse verified rooms, apartments, and shared flats with
-                transparent monthly rents, verified roommates, and instant tour
-                booking.
-              </p>
-            </div>
-          </div>
-        </div>
+        <PropertiesHeroBanner />
 
         {/* Interactive Filter Bar */}
         <Suspense
@@ -270,7 +250,7 @@ export default async function PropertiesPage({
                           size="sm"
                           className={`h-8 w-8 rounded-lg text-xs font-semibold p-0 transition-colors ${
                             isCurrent
-                              ? "bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm shadow-indigo-500/20"
+                              ? "bg-teal-700 text-white hover:bg-teal-800 shadow-sm shadow-teal-600/20"
                               : "border-border/60 text-muted-foreground hover:text-foreground hover:bg-muted/50"
                           }`}
                           aria-current={isCurrent ? "page" : undefined}

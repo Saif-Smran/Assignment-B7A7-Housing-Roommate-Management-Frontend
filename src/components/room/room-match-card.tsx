@@ -40,10 +40,10 @@ export function RoomMatchCard({ property }: { property: PropertyDetails }) {
 
   return (
     <>
-      <div className="rounded-2xl border border-purple-500/25 bg-gradient-to-br from-purple-500/5 via-card to-indigo-500/5 p-5 sm:p-6 space-y-4">
+      <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/5 via-card to-teal-600/5 p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>

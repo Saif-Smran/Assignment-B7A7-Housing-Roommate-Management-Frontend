@@ -115,7 +115,7 @@ export default function OwnerDashboardPage() {
     <section className="mx-auto max-w-7xl space-y-8 px-4 pb-10 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700">
             Owner workspace
           </p>
           <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight">
@@ -157,7 +157,7 @@ export default function OwnerDashboardPage() {
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   {label}
                 </CardTitle>
-                <Icon className="h-4 w-4 text-indigo-600" />
+                <Icon className="h-4 w-4 text-teal-700" />
               </CardHeader>
               <CardContent>
                 <p
@@ -172,7 +172,7 @@ export default function OwnerDashboardPage() {
                 {key === "completedEarnings" && (
                   <Link
                     href="/dashboard/owner/earnings"
-                    className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                    className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline"
                   >
                     View earnings breakdown <ArrowRight className="h-3 w-3" />
                   </Link>
@@ -189,7 +189,7 @@ export default function OwnerDashboardPage() {
             <CardTitle>Recent activity</CardTitle>
             <Link
               href="/dashboard/owner/applications"
-              className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline"
             >
               Review applications <ArrowRight className="h-4 w-4" />
             </Link>
@@ -209,7 +209,7 @@ export default function OwnerDashboardPage() {
                     key={id}
                     className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
                   >
-                    <span className="rounded-full bg-indigo-500/10 p-2 text-indigo-600">
+                    <span className="rounded-full bg-teal-600/10 p-2 text-teal-700">
                       <Icon className="h-4 w-4" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -234,7 +234,7 @@ export default function OwnerDashboardPage() {
               <div className="h-32 animate-pulse rounded-lg bg-muted" />
             ) : data.properties.length === 0 ? (
               <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-                <Building2 className="mx-auto mb-3 h-8 w-8 text-indigo-600" />
+                <Building2 className="mx-auto mb-3 h-8 w-8 text-teal-700" />
                 Add your first property to start receiving applications.
               </div>
             ) : (
@@ -245,7 +245,7 @@ export default function OwnerDashboardPage() {
                     className="flex items-center gap-3 rounded-lg border p-3"
                   >
                     <div className="rounded-md bg-muted p-2">
-                      <Building2 className="h-4 w-4 text-indigo-600" />
+                      <Building2 className="h-4 w-4 text-teal-700" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">

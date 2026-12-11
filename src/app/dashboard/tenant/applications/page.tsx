@@ -97,7 +97,7 @@ export default function TenantApplicationsPage() {
             <Card key={application.id}>
               <CardContent className="flex flex-wrap items-start justify-between gap-4 pt-6">
                 <div className="flex gap-3">
-                  <ClipboardList className="mt-1 h-5 w-5 text-indigo-600" />
+                  <ClipboardList className="mt-1 h-5 w-5 text-teal-700" />
                   <div>
                     <p className="font-medium">
                       {roomLabels[application.roomId] || "Room application"}

@@ -12,15 +12,20 @@ const ALLOWED_GOOGLE_ROLES = new Set(["TENANT", "OWNER"]);
 export async function POST(request: Request) {
   try {
     const body = (await request.json().catch(() => null)) as
-      | (Partial<GoogleAuthPayload> & { credential?: string; role?: string })
+      | (Partial<GoogleAuthPayload> & {
+          credential?: string;
+          accessToken?: string;
+          role?: string;
+        })
       | null;
 
     const idToken = body?.idToken || body?.credential;
-    if (!idToken) {
+    const accessTokenInput = body?.accessToken;
+    if (!idToken && !accessTokenInput) {
       return NextResponse.json(
         {
           success: false,
-          message: "Google ID token is required.",
+          message: "Google authentication token is required.",
           data: null,
         },
         { status: 400, headers: { "Cache-Control": "no-store" } },
@@ -43,7 +48,8 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        idToken,
+        ...(idToken ? { idToken } : {}),
+        ...(accessTokenInput ? { accessToken: accessTokenInput } : {}),
         role: requestedRole,
       }),
       cache: "no-store",

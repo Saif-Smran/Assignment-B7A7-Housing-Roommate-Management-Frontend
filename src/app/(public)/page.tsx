@@ -1,23 +1,21 @@
-import {
-  ArrowRight,
-  Building2,
-  Compass,
-  KeyRound,
-  Sparkles,
-} from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getProperties } from "@/api/properties.api";
+import { CategoryStrip } from "@/components/home/category-strip";
 import { HomeCta } from "@/components/home/home-cta";
 import { HomeFaqSection } from "@/components/home/home-faq-section";
+import {
+  HomeFeaturedEmpty,
+  HomeFeaturedHeader,
+} from "@/components/home/home-featured-header";
 import { HomeHero } from "@/components/home/home-hero";
+import { HomeStatsSection } from "@/components/home/home-stats-section";
+import { HowItWorksSection } from "@/components/home/how-it-works-section";
+import { NeighborhoodMarquee } from "@/components/home/neighborhood-marquee";
 import { PlatformFeaturesSection } from "@/components/home/platform-features-section";
 import { RoommateMatchSection } from "@/components/home/roommate-match-section";
 import { TestimonialsSection } from "@/components/home/testimonials-section";
 import { TopLocationsSection } from "@/components/home/top-locations-section";
 import { PropertyCard } from "@/components/room/property-card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import type { PropertyDetails } from "@/interfaces";
 
 export const metadata: Metadata = {
@@ -36,45 +34,16 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col w-full">
-      {/* 1. Hero Section with Live Property Showcase */}
       <HomeHero featuredProperties={featuredProperties} />
-
-      {/* 2. Top Locations & Neighborhoods Section */}
+      <CategoryStrip />
+      <NeighborhoodMarquee />
       <TopLocationsSection />
 
-      {/* 3. Featured Properties Section */}
+      {/* Featured Properties Section */}
       <section className="py-16 md:py-24 bg-muted/20 border-y border-border/40">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Handpicked Listings</span>
-              </div>
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-                Featured Properties & Rooms
-              </h2>
-              <p className="text-sm text-muted-foreground max-w-xl">
-                Explore top-rated verified rental accommodations with attached
-                amenities, transparent pricing, and instant booking
-                availability.
-              </p>
-            </div>
+          <HomeFeaturedHeader />
 
-            <Button
-              asChild
-              variant="outline"
-              className="rounded-full gap-2 text-xs font-medium self-start md:self-auto border-border hover:bg-background"
-            >
-              <Link href="/properties">
-                Browse All Properties
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          </div>
-
-          {/* Properties Grid */}
           {featuredProperties.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {featuredProperties.map((property) => (
@@ -82,269 +51,17 @@ export default async function HomePage() {
               ))}
             </div>
           ) : (
-            /* Empty State / Fallback */
-            <div className="rounded-3xl border border-dashed border-border/80 bg-background/50 p-12 text-center max-w-xl mx-auto space-y-4">
-              <div className="h-12 w-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
-                <Building2 className="h-6 w-6" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="font-heading font-semibold text-lg text-foreground">
-                  Connecting to Property Network...
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  New verified rooms are being synced with the database. You can
-                  explore all available properties directly.
-                </p>
-              </div>
-              <Button
-                asChild
-                className="rounded-full bg-indigo-600 text-white hover:bg-indigo-700 text-xs"
-              >
-                <Link href="/properties">Explore All Rooms</Link>
-              </Button>
-            </div>
+            <HomeFeaturedEmpty />
           )}
         </div>
       </section>
 
-      {/* 4. Core Platform Features */}
       <PlatformFeaturesSection />
-
-      {/* 5. Roommate Compatibility Quiz & Matching */}
       <RoommateMatchSection />
-
-      {/* 6. Stats Highlight Section */}
-      <section className="py-16 md:py-20 bg-background">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="rounded-3xl border border-border/60 bg-card p-6 text-center space-y-2 hover:border-indigo-500/30 transition-all">
-              <span className="font-heading text-4xl sm:text-5xl font-extrabold text-indigo-600 dark:text-indigo-400">
-                {typeof totalListed === "number" && totalListed > 0
-                  ? `${totalListed}+`
-                  : "500+"}
-              </span>
-              <h4 className="text-sm font-bold text-foreground">
-                Verified Listings
-              </h4>
-              <p className="text-xs text-muted-foreground">
-                Inspected apartments and rooms
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-border/60 bg-card p-6 text-center space-y-2 hover:border-indigo-500/30 transition-all">
-              <span className="font-heading text-4xl sm:text-5xl font-extrabold text-purple-600 dark:text-purple-400">
-                1,200+
-              </span>
-              <h4 className="text-sm font-bold text-foreground">
-                Active Tenants
-              </h4>
-              <p className="text-xs text-muted-foreground">
-                Happy renters and roommates
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-border/60 bg-card p-6 text-center space-y-2 hover:border-indigo-500/30 transition-all">
-              <span className="font-heading text-4xl sm:text-5xl font-extrabold text-emerald-600 dark:text-emerald-400">
-                99.2%
-              </span>
-              <h4 className="text-sm font-bold text-foreground">
-                Payment Success
-              </h4>
-              <p className="text-xs text-muted-foreground">
-                Automated Stripe checkout
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-border/60 bg-card p-6 text-center space-y-2 hover:border-indigo-500/30 transition-all">
-              <span className="font-heading text-4xl sm:text-5xl font-extrabold text-amber-600 dark:text-amber-400">
-                &lt; 24h
-              </span>
-              <h4 className="text-sm font-bold text-foreground">
-                Viewing Confirmation
-              </h4>
-              <p className="text-xs text-muted-foreground">
-                Rapid owner response time
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. How It Works Section */}
-      <section className="py-20 bg-muted/30 border-t border-border/40">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center space-y-3 max-w-2xl mx-auto mb-16">
-            <Badge
-              variant="accent"
-              className="text-xs px-3 py-1 font-semibold uppercase tracking-wider"
-            >
-              Simple 3-Step Process
-            </Badge>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-              How UrbanMatch Works
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Whether you are looking for a cozy bedroom or listing your
-              investment property, we make the entire process effortless.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            {/* For Tenants */}
-            <div className="rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-500/5 to-transparent p-8 sm:p-10 space-y-6">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-md shadow-indigo-600/20">
-                  <Compass className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="font-heading font-bold text-xl text-foreground">
-                    For Tenants & Roommates
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    Find, visit, and book in 3 steps
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-card border border-border/60">
-                  <div className="h-8 w-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs shrink-0">
-                    1
-                  </div>
-                  <div className="space-y-1">
-                    <h4 className="text-sm font-semibold text-foreground">
-                      Discover & Filter Rooms
-                    </h4>
-                    <p className="text-xs text-muted-foreground">
-                      Filter listings by city, rent budget, room type, and
-                      amenities tailored to your lifestyle.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-card border border-border/60">
-                  <div className="h-8 w-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs shrink-0">
-                    2
-                  </div>
-                  <div className="space-y-1">
-                    <h4 className="text-sm font-semibold text-foreground">
-                      Schedule Viewing or Apply
-                    </h4>
-                    <p className="text-xs text-muted-foreground">
-                      Request in-person or virtual property viewings and submit
-                      your booking application with move-in dates.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-card border border-border/60">
-                  <div className="h-8 w-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs shrink-0">
-                    3
-                  </div>
-                  <div className="space-y-1">
-                    <h4 className="text-sm font-semibold text-foreground">
-                      Pay with Stripe & Move In
-                    </h4>
-                    <p className="text-xs text-muted-foreground">
-                      Once the owner approves, pay security deposit and rent
-                      securely via Stripe Checkout.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <Button
-                asChild
-                className="w-full rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs"
-              >
-                <Link href="/properties">Start Searching Rooms</Link>
-              </Button>
-            </div>
-
-            {/* For Property Owners */}
-            <div className="rounded-3xl border border-purple-500/20 bg-gradient-to-br from-purple-500/5 to-transparent p-8 sm:p-10 space-y-6">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center font-bold shadow-md shadow-purple-600/20">
-                  <KeyRound className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="font-heading font-bold text-xl text-foreground">
-                    For Property Owners
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    List flats, manage rooms & collect payments
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-card border border-border/60">
-                  <div className="h-8 w-8 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xs shrink-0">
-                    1
-                  </div>
-                  <div className="space-y-1">
-                    <h4 className="text-sm font-semibold text-foreground">
-                      List with 4-Step Wizard
-                    </h4>
-                    <p className="text-xs text-muted-foreground">
-                      Add property basics, amenities, room specifications, rent
-                      amounts, and photos in minutes.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-card border border-border/60">
-                  <div className="h-8 w-8 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xs shrink-0">
-                    2
-                  </div>
-                  <div className="space-y-1">
-                    <h4 className="text-sm font-semibold text-foreground">
-                      Screen & Approve Applicants
-                    </h4>
-                    <p className="text-xs text-muted-foreground">
-                      Review tenant profiles, manage viewing requests, and
-                      accept or reject applications in one click.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-card border border-border/60">
-                  <div className="h-8 w-8 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xs shrink-0">
-                    3
-                  </div>
-                  <div className="space-y-1">
-                    <h4 className="text-sm font-semibold text-foreground">
-                      Automated Rent & Maintenance
-                    </h4>
-                    <p className="text-xs text-muted-foreground">
-                      Receive instant payouts via Stripe, assign rooms, and
-                      resolve maintenance tickets smoothly.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <Button
-                asChild
-                variant="secondary"
-                className="w-full rounded-2xl font-medium text-xs border border-purple-500/20"
-              >
-                <Link href="/register?role=OWNER">
-                  Register as Property Owner
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Testimonials & Verified Stories Section */}
+      <HomeStatsSection totalListed={totalListed} />
+      <HowItWorksSection />
       <TestimonialsSection />
-
-      {/* 6. Interactive Home FAQ Accordion Section */}
       <HomeFaqSection />
-
-      {/* 7. Call To Action (CTA) Banner with Lottie Celebration */}
       <HomeCta />
     </div>
   );

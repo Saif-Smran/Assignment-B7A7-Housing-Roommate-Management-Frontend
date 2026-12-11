@@ -110,7 +110,7 @@ export default function TenantDashboardPage() {
     <section className="mx-auto max-w-7xl space-y-8 px-4 pb-10 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700 dark:text-teal-400">
             Tenant workspace
           </p>
           <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight">
@@ -165,7 +165,7 @@ export default function TenantDashboardPage() {
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 {label}
               </CardTitle>
-              <Icon className="h-4 w-4 text-indigo-600" />
+              <Icon className="h-4 w-4 text-teal-700" />
             </CardHeader>
             <CardContent>
               <p
@@ -188,7 +188,7 @@ export default function TenantDashboardPage() {
             <CardTitle>Latest applications</CardTitle>
             <Link
               href="/dashboard/tenant/applications"
-              className="inline-flex items-center gap-1 text-sm text-indigo-600 hover:underline"
+              className="inline-flex items-center gap-1 text-sm text-teal-700 hover:underline"
             >
               View all <ArrowRight className="h-4 w-4" />
             </Link>
@@ -230,7 +230,7 @@ export default function TenantDashboardPage() {
             <CardTitle>Upcoming viewings</CardTitle>
             <Link
               href="/dashboard/tenant/viewings"
-              className="inline-flex items-center gap-1 text-sm text-indigo-600 hover:underline"
+              className="inline-flex items-center gap-1 text-sm text-teal-700 hover:underline"
             >
               View all <ArrowRight className="h-4 w-4" />
             </Link>

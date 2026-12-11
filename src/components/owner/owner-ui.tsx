@@ -28,7 +28,7 @@ export function OwnerPageHeader({
         >
           <ArrowLeft className="h-3 w-3" /> Overview
         </Link>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700 dark:text-teal-400">
           {eyebrow}
         </p>
         <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight">
@@ -64,7 +64,7 @@ export function OwnerEmpty({ message }: { message: string }) {
   return (
     <Card className="border-dashed">
       <CardContent className="flex flex-col items-center justify-center gap-2 py-14 text-center text-sm text-muted-foreground">
-        <Inbox className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+        <Inbox className="h-8 w-8 text-teal-700 dark:text-teal-400" />
         <p>{message}</p>
       </CardContent>
     </Card>

@@ -89,7 +89,7 @@ export function ProfileSettingsForm({
     <Card className="max-w-2xl">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <UserCircle className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+          <UserCircle className="h-5 w-5 text-teal-700 dark:text-teal-400" />
           {title}
         </CardTitle>
       </CardHeader>
@@ -151,7 +151,7 @@ export function ProfileSettingsForm({
             <Button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
+              className="rounded-xl bg-teal-700 text-white hover:bg-teal-800"
             >
               {saving ? (
                 <>

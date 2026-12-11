@@ -75,8 +75,7 @@ export default function OwnerEarningsPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Banknote className="h-5 w-5 text-indigo-600" /> Payment
-                  history
+                  <Banknote className="h-5 w-5 text-teal-700" /> Payment history
                 </CardTitle>
               </CardHeader>
               <CardContent className="overflow-x-auto">

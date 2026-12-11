@@ -62,7 +62,7 @@ export default function AdminUsersPage() {
     <section className="mx-auto max-w-7xl space-y-6 px-4 pb-10 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700 dark:text-teal-400">
             Admin workspace
           </p>
           <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight">
@@ -98,7 +98,7 @@ export default function AdminUsersPage() {
       <Card className="border-border/60 shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-indigo-600" /> Account directory
+            <Users className="h-5 w-5 text-teal-700" /> Account directory
           </CardTitle>
         </CardHeader>
         <CardContent>

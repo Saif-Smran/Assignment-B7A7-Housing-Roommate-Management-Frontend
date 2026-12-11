@@ -153,7 +153,7 @@ export function FaqAccordion() {
         <label htmlFor="faq-search-input" className="sr-only">
           Search frequently asked questions
         </label>
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-indigo-500" />
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-teal-600" />
         <Input
           type="text"
           id="faq-search-input"
@@ -177,7 +177,7 @@ export function FaqAccordion() {
               onClick={() => setActiveCategory(cat.id)}
               className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 isActive
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
+                  ? "bg-teal-700 text-white shadow-md shadow-teal-700/20"
                   : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/40"
               }`}
             >
@@ -228,9 +228,9 @@ export function FaqAccordion() {
       )}
 
       {/* Help Banner */}
-      <div className="rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-transparent p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="rounded-3xl border border-teal-600/20 bg-gradient-to-r from-teal-600/10 via-teal-600/5 to-transparent p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3 text-center sm:text-left">
-          <div className="h-10 w-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 rounded-2xl bg-teal-700 text-white flex items-center justify-center shrink-0">
             <MessageSquare className="h-5 w-5" />
           </div>
           <div>
@@ -244,7 +244,7 @@ export function FaqAccordion() {
         </div>
         <Button
           asChild
-          className="rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs shrink-0"
+          className="rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs shrink-0"
         >
           <Link href="/contact">Contact Support</Link>
         </Button>

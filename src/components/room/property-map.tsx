@@ -52,8 +52,8 @@ const createCustomIcon = () => {
     className: "custom-leaflet-marker",
     html: `
       <div class="relative flex items-center justify-center">
-        <span class="absolute -top-1 -left-1 h-10 w-10 animate-ping rounded-full bg-indigo-500/40 opacity-75"></span>
-        <div class="relative flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white shadow-xl ring-2 ring-white">
+        <span class="absolute -top-1 -left-1 h-10 w-10 animate-ping rounded-full bg-teal-600/40 opacity-75"></span>
+        <div class="relative flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-tr from-teal-700 to-emerald-600 text-white shadow-xl ring-2 ring-white">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
             <circle cx="12" cy="10" r="3"/>
@@ -117,7 +117,7 @@ export default function PropertyMap({
                   href={googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 underline underline-offset-2 pt-0.5"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 hover:text-teal-700 underline underline-offset-2 pt-0.5"
                 >
                   Open in Google Maps
                   <ExternalLink className="h-3 w-3" />
@@ -135,7 +135,7 @@ export default function PropertyMap({
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 rounded-xl bg-background/90 px-3 py-1.5 text-xs font-semibold text-foreground shadow-md backdrop-blur-md hover:bg-background transition-all border border-border/60"
           >
-            <Compass className="h-3.5 w-3.5 text-indigo-500" />
+            <Compass className="h-3.5 w-3.5 text-teal-600" />
             <span>Open Directions</span>
             <ExternalLink className="h-3 w-3 text-muted-foreground" />
           </a>
@@ -145,7 +145,7 @@ export default function PropertyMap({
       {/* Nearby Amenities / Hotspots Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
         <div className="flex items-center gap-2.5 rounded-xl border border-border/60 bg-muted/20 p-3 text-xs">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-600/10 text-teal-700 dark:text-teal-400">
             <Bus className="h-4 w-4" />
           </div>
           <div>
@@ -157,7 +157,7 @@ export default function PropertyMap({
         </div>
 
         <div className="flex items-center gap-2.5 rounded-xl border border-border/60 bg-muted/20 p-3 text-xs">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
             <GraduationCap className="h-4 w-4" />
           </div>
           <div>

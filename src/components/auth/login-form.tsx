@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { GoogleLogin } from "@react-oauth/google";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
@@ -16,10 +15,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Button as PuiButton } from "performative-ui";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import { AuthLottie } from "@/components/auth/auth-lottie";
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -206,7 +207,7 @@ export function LoginForm() {
       <div className="w-full lg:col-span-7">
         <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-card/80 p-6 shadow-2xl backdrop-blur-2xl sm:p-10">
           <div className="space-y-2 text-left">
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
               UrbanMatch Portal
             </p>
             <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
@@ -218,10 +219,10 @@ export function LoginForm() {
           </div>
 
           {/* One-Click Role Login Cards */}
-          <div className="mt-6 space-y-2.5 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 p-4 text-left">
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-              <UserCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />{" "}
-              One-Click Demo Login
+          <div className="mt-6 space-y-2.5 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-left">
+            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+              <UserCheck className="h-4 w-4 text-primary" /> One-Click Demo
+              Login
             </p>
             <p className="text-[11px] text-muted-foreground">
               Select any role below for instant authenticated access via
@@ -237,16 +238,16 @@ export function LoginForm() {
                     type="button"
                     onClick={() => handleDemoLogin(role)}
                     disabled={demoMutation.isPending}
-                    className="group flex flex-col items-start gap-1 rounded-xl border border-indigo-500/20 bg-card p-3 text-left transition-all hover:border-indigo-500 hover:bg-indigo-500/10 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+                    className="group flex flex-col items-start gap-1 rounded-xl border border-primary/20 bg-card p-3 text-left transition-all hover:border-primary hover:bg-primary/10 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <div className="flex w-full items-center justify-between">
-                      <span className="font-heading text-xs font-semibold text-foreground group-hover:text-indigo-600">
+                      <span className="font-heading text-xs font-semibold text-foreground group-hover:text-primary">
                         {label}
                       </span>
                       {isThisLoading ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
                       ) : (
-                        <Icon className="h-3.5 w-3.5 text-indigo-500 transition-transform group-hover:scale-110" />
+                        <Icon className="h-3.5 w-3.5 text-primary transition-transform group-hover:scale-110" />
                       )}
                     </div>
                     <span className="text-[10px] text-muted-foreground">
@@ -300,7 +301,7 @@ export function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowForgot(true)}
-                  className="text-xs font-medium text-indigo-600 hover:underline"
+                  className="text-xs font-medium text-primary hover:underline"
                 >
                   Forgot password?
                 </button>
@@ -334,19 +335,19 @@ export function LoginForm() {
               )}
             </div>
 
-            <Button
+            <PuiButton
               type="submit"
+              variant="glow"
+              block
+              sparkle
+              loading={loginMutation.isPending}
               disabled={loginMutation.isPending}
-              className="h-11 w-full rounded-2xl bg-indigo-600 text-white hover:bg-indigo-700"
+              className="h-11 !rounded-2xl"
             >
-              {loginMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <>
-                  Sign in <ArrowRight className="h-4 w-4 ml-1" />
-                </>
-              )}
-            </Button>
+              <span className="inline-flex items-center justify-center gap-2">
+                Sign in <ArrowRight className="h-4 w-4 shrink-0" />
+              </span>
+            </PuiButton>
           </form>
 
           {hasGoogleAuth && (
@@ -357,34 +358,30 @@ export function LoginForm() {
                 <span className="h-px flex-1 bg-border" />
               </div>
 
-              <div className="flex justify-center">
-                <GoogleLogin
-                  onSuccess={({ credential }) => {
-                    if (credential) {
-                      googleMutation.mutate(
-                        { idToken: credential },
-                        {
-                          onSuccess: (response) => {
-                            if (response.success && response.data) {
-                              void finishLogin(response.data);
-                            } else {
-                              toast.error(
-                                response.message || "Google sign in failed.",
-                              );
-                            }
-                          },
-                          onError: (err) => {
-                            toast.error(
-                              err.message || "Google sign in failed.",
-                            );
-                          },
-                        },
-                      );
-                    }
-                  }}
-                  onError={() => toast.error("Google sign in was cancelled.")}
-                />
-              </div>
+              <GoogleAuthButton
+                label="Continue with Google"
+                isPending={googleMutation.isPending}
+                onAccessToken={(accessToken) => {
+                  googleMutation.mutate(
+                    { accessToken },
+                    {
+                      onSuccess: (response) => {
+                        if (response.success && response.data) {
+                          void finishLogin(response.data);
+                        } else {
+                          toast.error(
+                            response.message || "Google sign in failed.",
+                          );
+                        }
+                      },
+                      onError: (err) => {
+                        toast.error(err.message || "Google sign in failed.");
+                      },
+                    },
+                  );
+                }}
+                onError={(msg) => toast.error(msg)}
+              />
             </>
           )}
 
@@ -392,7 +389,7 @@ export function LoginForm() {
             Don&apos;t have an account?{" "}
             <Link
               href="/register"
-              className="font-semibold text-indigo-600 hover:underline"
+              className="font-semibold text-primary hover:underline"
             >
               Create an account
             </Link>
@@ -469,7 +466,7 @@ export function LoginForm() {
                 <Button
                   type="submit"
                   disabled={forgotMutation.isPending}
-                  className="rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
+                  className="rounded-xl bg-primary text-primary-foreground hover:opacity-90"
                 >
                   {forgotMutation.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

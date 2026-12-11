@@ -94,7 +94,7 @@ export function RoomGallery({
         <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2 z-10">
           {propertyType && (
             <Badge className="bg-background/90 text-foreground backdrop-blur-md border-none font-semibold px-3 py-1 shadow-sm text-xs">
-              <Sparkles className="h-3.5 w-3.5 mr-1.5 text-indigo-500" />
+              <Sparkles className="h-3.5 w-3.5 mr-1.5 text-teal-600" />
               {propertyType}
             </Badge>
           )}
@@ -157,7 +157,7 @@ export function RoomGallery({
               onClick={() => setCurrentIndex(idx)}
               className={`relative h-18 w-24 sm:h-20 sm:w-28 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
                 currentIndex === idx
-                  ? "border-indigo-600 shadow-md ring-2 ring-indigo-500/20"
+                  ? "border-teal-700 shadow-md ring-2 ring-teal-600/20"
                   : "border-transparent opacity-60 hover:opacity-100"
               }`}
             >

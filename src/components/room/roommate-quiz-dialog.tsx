@@ -119,7 +119,7 @@ export function RoommateQuizDialog({
       <div className="relative z-10 w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl border border-border bg-card shadow-2xl">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border/80 bg-card/95 px-6 py-4 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
               <Users className="h-4.5 w-4.5" />
             </div>
             <div>
@@ -138,7 +138,7 @@ export function RoommateQuizDialog({
             type="button"
             onClick={onClose}
             aria-label="Close compatibility quiz"
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
           >
             <X className="h-5 w-5" />
           </button>
@@ -160,7 +160,7 @@ export function RoommateQuizDialog({
                   }
                   className={`rounded-xl border p-2.5 text-left transition-all ${
                     profile.sleepSchedule === opt.value
-                      ? "border-indigo-600 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500"
+                      ? "border-teal-700 bg-teal-600/10 text-teal-700 dark:text-teal-300 ring-1 ring-teal-600"
                       : "border-border bg-background hover:bg-muted/50"
                   }`}
                 >
@@ -188,7 +188,7 @@ export function RoommateQuizDialog({
                   }
                   className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
                     profile.cleanliness === opt.value
-                      ? "border-indigo-600 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500"
+                      ? "border-teal-700 bg-teal-600/10 text-teal-700 dark:text-teal-300 ring-1 ring-teal-600"
                       : "border-border bg-background hover:bg-muted/50"
                   }`}
                 >
@@ -213,7 +213,7 @@ export function RoommateQuizDialog({
                   }
                   className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
                     profile.noisePreference === opt.value
-                      ? "border-indigo-600 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500"
+                      ? "border-teal-700 bg-teal-600/10 text-teal-700 dark:text-teal-300 ring-1 ring-teal-600"
                       : "border-border bg-background hover:bg-muted/50"
                   }`}
                 >
@@ -238,7 +238,7 @@ export function RoommateQuizDialog({
                   }
                   className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
                     profile.guestPolicy === opt.value
-                      ? "border-indigo-600 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500"
+                      ? "border-teal-700 bg-teal-600/10 text-teal-700 dark:text-teal-300 ring-1 ring-teal-600"
                       : "border-border bg-background hover:bg-muted/50"
                   }`}
                 >
@@ -257,7 +257,7 @@ export function RoommateQuizDialog({
               >
                 5. Max Monthly Rent Budget
               </label>
-              <span className="font-heading text-sm font-bold text-indigo-600 dark:text-indigo-400">
+              <span className="font-heading text-sm font-bold text-teal-700 dark:text-teal-400">
                 ৳{profile.monthlyBudget.toLocaleString()}/mo
               </span>
             </div>
@@ -274,7 +274,7 @@ export function RoommateQuizDialog({
                   monthlyBudget: Number(event.target.value),
                 }))
               }
-              className="w-full accent-indigo-600 cursor-pointer"
+              className="w-full accent-teal-700 cursor-pointer"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <label htmlFor="quiz-city" className="space-y-1 text-xs">
@@ -338,7 +338,7 @@ export function RoommateQuizDialog({
               </Button>
             ) : (
               <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5 text-purple-500" />
+                <Sparkles className="h-3.5 w-3.5 text-amber-500" />
                 Saved locally in your browser
               </span>
             )}
@@ -353,7 +353,7 @@ export function RoommateQuizDialog({
               </Button>
               <Button
                 type="submit"
-                className="rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-700 hover:to-purple-700 text-xs gap-1.5"
+                className="rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white hover:from-teal-700 hover:to-amber-700 text-xs gap-1.5"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Save & Calculate Matches

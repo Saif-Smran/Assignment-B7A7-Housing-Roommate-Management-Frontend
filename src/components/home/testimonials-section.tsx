@@ -1,5 +1,7 @@
+"use client";
+
 import { CheckCircle2, Quote, Star } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { EyebrowPill, GlassCard, GradientText } from "performative-ui";
 
 const testimonials = [
   {
@@ -18,9 +20,9 @@ const testimonials = [
     role: "Property Owner (3 Buildings)",
     location: "Dhanmondi, Dhaka",
     initials: "RI",
-    avatarBg: "from-indigo-600 to-blue-700",
+    avatarBg: "from-teal-700 to-teal-800",
     quote:
-      "Managing 12 individual room leases used to take all my weekends. With UrbanMatch, tenant NIDs are verified, monthly rent comes straight through Stripe Checkout, and maintenance requests are organized neatly in my dashboard.",
+      "Managing 12 individual room leases used to take all my weekends. With UrbanMatch, tenant applications are organized, monthly rent comes straight through Stripe Checkout, and maintenance requests stay tracked in my dashboard.",
     rating: 5,
     tag: "Verified Property Owner",
   },
@@ -42,12 +44,14 @@ export function TestimonialsSection() {
     <section className="py-20 bg-background border-t border-border/40">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center space-y-3 max-w-2xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            <span>Real Community Stories</span>
-          </div>
+          <EyebrowPill
+            icon={<CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />}
+            className="mx-auto"
+          >
+            Real Community Stories
+          </EyebrowPill>
           <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-            Trusted by Renters & Landlords
+            Trusted by <GradientText>Renters &amp; Landlords</GradientText>
           </h2>
           <p className="text-sm text-muted-foreground">
             Discover how thousands of tenants and property owners in Bangladesh
@@ -57,12 +61,12 @@ export function TestimonialsSection() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {testimonials.map((t) => (
-            <Card
+            <GlassCard
               key={t.name}
-              className="relative rounded-3xl border border-border/60 bg-card p-7 space-y-5 hover:border-indigo-500/40 hover:shadow-xl transition-all flex flex-col justify-between"
+              glowOnHover
+              className="!p-7 space-y-5 flex flex-col justify-between bg-card/85 border-border/70"
             >
               <div className="space-y-4">
-                {/* Rating & Quote Icon */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1 text-amber-500">
                     {Array.from(
@@ -76,11 +80,10 @@ export function TestimonialsSection() {
                 </div>
 
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed italic">
-                  "{t.quote}"
+                  &ldquo;{t.quote}&rdquo;
                 </p>
               </div>
 
-              {/* Author */}
               <div className="flex items-center gap-3 pt-4 border-t border-border/50">
                 <div
                   className={`h-10 w-10 rounded-2xl bg-gradient-to-tr ${t.avatarBg} text-white font-heading font-bold text-xs flex items-center justify-center shadow-md`}
@@ -88,9 +91,9 @@ export function TestimonialsSection() {
                   {t.initials}
                 </div>
                 <div className="space-y-0.5">
-                  <h4 className="text-xs font-bold text-foreground flex items-center gap-1">
+                  <h3 className="text-xs font-bold text-foreground">
                     {t.name}
-                  </h4>
+                  </h3>
                   <p className="text-[10px] text-muted-foreground">
                     {t.role} · {t.location}
                   </p>
@@ -99,7 +102,7 @@ export function TestimonialsSection() {
                   </span>
                 </div>
               </div>
-            </Card>
+            </GlassCard>
           ))}
         </div>
       </div>

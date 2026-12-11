@@ -49,7 +49,7 @@ export function HomeFaqSection() {
         <div className="text-center space-y-3 mb-12">
           <Badge
             variant="outline"
-            className="text-xs px-3 py-1 font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 border-indigo-500/30"
+            className="text-xs px-3 py-1 font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400 border-teal-600/30"
           >
             <HelpCircle className="h-3.5 w-3.5 mr-1" />
             Common Questions

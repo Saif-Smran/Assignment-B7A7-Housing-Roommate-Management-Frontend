@@ -205,8 +205,8 @@ export function PropertyImageUploader({
         }}
         className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${
           isDragging
-            ? "border-indigo-500 bg-indigo-500/10"
-            : "border-border/80 bg-muted/20 hover:border-indigo-500/50"
+            ? "border-teal-600 bg-teal-600/10"
+            : "border-border/80 bg-muted/20 hover:border-teal-600/50"
         }`}
       >
         <input
@@ -226,7 +226,7 @@ export function PropertyImageUploader({
           aria-label="Choose property images"
         />
 
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-600/10 text-teal-700 dark:text-teal-400">
           {isUploading ? (
             <Loader2 className="h-6 w-6 animate-spin" />
           ) : (
@@ -310,7 +310,7 @@ export function PropertyImageUploader({
                 className="h-full w-full object-cover"
               />
               {idx === 0 && (
-                <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-indigo-600/90 px-2 py-0.5 text-[10px] font-semibold text-white">
+                <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-teal-700/90 px-2 py-0.5 text-[10px] font-semibold text-white">
                   Cover
                 </span>
               )}

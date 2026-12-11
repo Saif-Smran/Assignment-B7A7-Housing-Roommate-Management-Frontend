@@ -166,7 +166,7 @@ export function ShortlistDrawer({ isOpen, onClose }: ShortlistDrawerProps) {
               type="button"
               onClick={onClose}
               aria-label="Close shortlist drawer"
-              className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
             >
               <X className="h-5 w-5" />
             </button>
@@ -177,7 +177,7 @@ export function ShortlistDrawer({ isOpen, onClose }: ShortlistDrawerProps) {
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {loading && savedProperties.length === 0 ? (
             <div className="flex h-40 items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin text-indigo-500" />
+              <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
               Loading saved properties...
             </div>
           ) : savedIds.length === 0 ? (
@@ -193,7 +193,7 @@ export function ShortlistDrawer({ isOpen, onClose }: ShortlistDrawerProps) {
               <Button
                 asChild
                 size="sm"
-                className="rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
+                className="rounded-xl bg-teal-700 text-white hover:bg-teal-800"
               >
                 <Link href="/properties" onClick={onClose}>
                   Browse Rooms
@@ -221,7 +221,7 @@ export function ShortlistDrawer({ isOpen, onClose }: ShortlistDrawerProps) {
                           <Link
                             href={`/properties/${property.id}`}
                             onClick={onClose}
-                            className="font-heading text-sm font-bold text-foreground hover:text-indigo-600 truncate"
+                            className="font-heading text-sm font-bold text-foreground hover:text-teal-700 truncate"
                           >
                             {property.title}
                           </Link>
@@ -232,12 +232,12 @@ export function ShortlistDrawer({ isOpen, onClose }: ShortlistDrawerProps) {
                           )}
                         </div>
                         <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                          <MapPin className="h-3 w-3 text-indigo-500 shrink-0" />
+                          <MapPin className="h-3 w-3 text-teal-600 shrink-0" />
                           <span className="truncate">
                             {property.address}, {property.city}
                           </span>
                         </p>
-                        <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                        <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">
                           {stats.minRent
                             ? `From ৳${stats.minRent.toLocaleString()}/mo`
                             : "Rent on request"}{" "}
@@ -255,7 +255,7 @@ export function ShortlistDrawer({ isOpen, onClose }: ShortlistDrawerProps) {
                           aria-pressed={comparing}
                           className={`rounded-xl text-xs gap-1 ${
                             comparing
-                              ? "bg-indigo-600 text-white hover:bg-indigo-700"
+                              ? "bg-teal-700 text-white hover:bg-teal-800"
                               : ""
                           }`}
                         >
@@ -283,7 +283,7 @@ export function ShortlistDrawer({ isOpen, onClose }: ShortlistDrawerProps) {
                 <div className="space-y-3 border-t border-border pt-5">
                   <div className="flex items-center justify-between">
                     <h3 className="font-heading text-sm font-bold text-foreground flex items-center gap-1.5">
-                      <GitCompareArrows className="h-4 w-4 text-indigo-500" />
+                      <GitCompareArrows className="h-4 w-4 text-teal-600" />
                       Side-by-Side Comparison ({comparedProperties.length}/
                       {maxCompare})
                     </h3>
@@ -313,7 +313,7 @@ export function ShortlistDrawer({ isOpen, onClose }: ShortlistDrawerProps) {
                               <Link
                                 href={`/properties/${prop.id}`}
                                 onClick={onClose}
-                                className="hover:text-indigo-600 line-clamp-1"
+                                className="hover:text-teal-700 line-clamp-1"
                               >
                                 {prop.title}
                               </Link>
@@ -331,7 +331,7 @@ export function ShortlistDrawer({ isOpen, onClose }: ShortlistDrawerProps) {
                             return (
                               <td
                                 key={prop.id}
-                                className="p-3 font-bold text-indigo-600 dark:text-indigo-400"
+                                className="p-3 font-bold text-teal-700 dark:text-teal-400"
                               >
                                 {stats.minRent
                                   ? `৳${stats.minRent.toLocaleString()}`
@@ -427,7 +427,7 @@ export function ShortlistDrawer({ isOpen, onClose }: ShortlistDrawerProps) {
                               <Link
                                 href={`/properties/${prop.id}`}
                                 onClick={onClose}
-                                className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline"
+                                className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline"
                               >
                                 Open <ArrowRight className="h-3 w-3" />
                               </Link>

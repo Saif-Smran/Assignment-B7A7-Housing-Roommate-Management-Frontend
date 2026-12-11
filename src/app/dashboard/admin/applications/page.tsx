@@ -126,7 +126,7 @@ export default function AdminApplicationsPage() {
   return (
     <section className="mx-auto max-w-7xl space-y-6 px-4 pb-12 sm:px-6 lg:px-8">
       <div>
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-600/10 px-3 py-1 text-xs font-semibold text-teal-700 dark:text-teal-400 border border-teal-600/20">
           <ClipboardList className="h-3.5 w-3.5" />
           System Applications
         </div>
@@ -182,7 +182,7 @@ export default function AdminApplicationsPage() {
         <CardHeader className="pb-3 border-b border-border/60">
           <CardTitle className="text-sm font-semibold flex items-center justify-between">
             <span className="flex items-center gap-2">
-              <ClipboardList className="h-4 w-4 text-indigo-600" />
+              <ClipboardList className="h-4 w-4 text-teal-700" />
               All System Applications ({filtered.length})
             </span>
             <span className="text-xs font-normal text-muted-foreground">
@@ -238,7 +238,7 @@ export default function AdminApplicationsPage() {
                       </td>
                       <td className="px-3 py-3 text-muted-foreground">
                         <div className="flex items-center gap-1.5">
-                          <Calendar className="h-3 w-3 text-indigo-500" />
+                          <Calendar className="h-3 w-3 text-teal-600" />
                           <span>
                             {new Date(app.moveInDate).toLocaleDateString()}
                           </span>

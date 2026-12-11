@@ -98,9 +98,9 @@ export function RoomBookingCard({
     <>
       <div className="sticky top-24 space-y-4">
         {/* Main Price & Booking Card */}
-        <Card className="overflow-hidden border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl shadow-indigo-500/5 rounded-2xl">
-          <div className="bg-gradient-to-r from-indigo-600/10 via-purple-600/10 to-indigo-600/10 border-b border-border/60 p-5">
-            <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider block mb-1">
+        <Card className="overflow-hidden border border-border/80 bg-card/95 backdrop-blur-xl shadow-xl shadow-teal-600/5 rounded-2xl">
+          <div className="bg-gradient-to-r from-teal-700/10 via-teal-600/10 to-teal-700/10 border-b border-border/60 p-5">
+            <span className="text-xs font-semibold text-teal-700 dark:text-teal-400 uppercase tracking-wider block mb-1">
               Monthly Rental Fee
             </span>
             <div className="flex items-baseline justify-between">
@@ -141,7 +141,7 @@ export function RoomBookingCard({
                         onClick={() => setSelectedRoom(room)}
                         className={`p-2.5 rounded-xl border text-left transition-all ${
                           isSelected
-                            ? "border-indigo-600 bg-indigo-500/10 text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500/20"
+                            ? "border-teal-700 bg-teal-600/10 text-teal-900 dark:text-teal-200 ring-2 ring-teal-600/20"
                             : "border-border/60 bg-muted/20 hover:bg-muted/50 text-muted-foreground hover:text-foreground"
                         }`}
                       >
@@ -149,7 +149,7 @@ export function RoomBookingCard({
                           <span>
                             {room.roomNumber ? `#${room.roomNumber}` : "Room"}
                           </span>
-                          <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                          <span className="text-[11px] font-semibold text-teal-700 dark:text-teal-400">
                             ৳{room.rentAmount.toLocaleString()}
                           </span>
                         </div>
@@ -196,7 +196,7 @@ export function RoomBookingCard({
                 type="button"
                 onClick={handleApplyClick}
                 disabled={!isAvailable}
-                className="w-full h-11 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 gap-2"
+                className="w-full h-11 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 hover:from-teal-700 hover:to-amber-700 text-white font-semibold text-sm shadow-md shadow-teal-700/20 gap-2"
               >
                 <Zap className="h-4 w-4" />
                 Apply for this Room
@@ -208,7 +208,7 @@ export function RoomBookingCard({
                 onClick={handleViewingClick}
                 className="w-full h-11 rounded-xl border-border/80 hover:bg-muted font-medium text-xs gap-2"
               >
-                <Eye className="h-4 w-4 text-purple-500" />
+                <Eye className="h-4 w-4 text-amber-500" />
                 Schedule In-Person Viewing
               </Button>
             </div>
@@ -216,11 +216,11 @@ export function RoomBookingCard({
             {/* Trust Badges */}
             <div className="pt-2 border-t border-border/60 flex items-center justify-center gap-4 text-[11px] text-muted-foreground">
               <div className="flex items-center gap-1">
-                <ShieldCheck className="h-4 w-4 text-indigo-500" />
+                <ShieldCheck className="h-4 w-4 text-teal-600" />
                 <span>Verified Property</span>
               </div>
               <div className="flex items-center gap-1">
-                <CalendarCheck className="h-4 w-4 text-purple-500" />
+                <CalendarCheck className="h-4 w-4 text-amber-500" />
                 <span>Direct Landlord</span>
               </div>
             </div>
@@ -234,7 +234,7 @@ export function RoomBookingCard({
               Hosted by Landlord
             </span>
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white font-bold text-lg shadow-md shadow-indigo-500/20">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-teal-700 to-emerald-600 text-white font-bold text-lg shadow-md shadow-teal-600/20">
                 {property.owner.fullName.charAt(0)}
               </div>
               <div className="flex-1 min-w-0">
@@ -242,7 +242,7 @@ export function RoomBookingCard({
                   <h4 className="font-heading font-bold text-sm text-foreground truncate">
                     {property.owner.fullName}
                   </h4>
-                  <BadgeCheck className="h-4 w-4 text-indigo-500 shrink-0" />
+                  <BadgeCheck className="h-4 w-4 text-teal-600 shrink-0" />
                 </div>
                 <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
                   <Clock className="h-3 w-3 text-emerald-500" />
@@ -259,7 +259,7 @@ export function RoomBookingCard({
                 onClick={handleViewingClick}
                 className="w-full rounded-xl text-xs gap-1.5"
               >
-                <Eye className="h-3.5 w-3.5 text-indigo-500" />
+                <Eye className="h-3.5 w-3.5 text-teal-600" />
                 Request Tour
               </Button>
               <Button
@@ -270,7 +270,7 @@ export function RoomBookingCard({
                 aria-expanded={showContactDetails}
                 className="w-full rounded-xl text-xs gap-1.5"
               >
-                <Phone className="h-3.5 w-3.5 text-purple-500" />
+                <Phone className="h-3.5 w-3.5 text-amber-500" />
                 Host Contact
               </Button>
             </div>
@@ -288,7 +288,7 @@ export function RoomBookingCard({
                           "Host phone",
                         )
                       }
-                      className="inline-flex items-center gap-1 font-semibold text-foreground hover:text-indigo-600"
+                      className="inline-flex items-center gap-1 font-semibold text-foreground hover:text-teal-700"
                     >
                       {property.owner.phone}
                       <Copy className="h-3 w-3" />
@@ -306,7 +306,7 @@ export function RoomBookingCard({
                           "Host email",
                         )
                       }
-                      className="inline-flex items-center gap-1 font-semibold text-foreground hover:text-indigo-600 truncate"
+                      className="inline-flex items-center gap-1 font-semibold text-foreground hover:text-teal-700 truncate"
                     >
                       {property.owner.email}
                       <Copy className="h-3 w-3 shrink-0" />

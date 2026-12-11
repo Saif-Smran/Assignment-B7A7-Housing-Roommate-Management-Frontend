@@ -28,7 +28,7 @@ const PropertiesMapView = dynamic(
     ssr: false,
     loading: () => (
       <div className="h-[480px] lg:h-[640px] w-full rounded-2xl bg-muted/40 animate-pulse flex flex-col items-center justify-center gap-2 text-xs text-muted-foreground">
-        <MapIcon className="h-6 w-6 text-indigo-500 animate-bounce" />
+        <MapIcon className="h-6 w-6 text-teal-600 animate-bounce" />
         <span>Loading Interactive Bangladesh Map...</span>
       </div>
     ),
@@ -79,9 +79,9 @@ export function PropertiesExplorer({
   return (
     <div className="space-y-6">
       {/* Match Quiz Banner + List / Split / Map Toggle Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-indigo-500/20 bg-gradient-to-r from-indigo-500/5 via-card to-purple-500/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-teal-600/20 bg-gradient-to-r from-teal-600/5 via-card to-emerald-500/5 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start sm:items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
@@ -107,7 +107,7 @@ export function PropertiesExplorer({
             className={`rounded-xl text-xs gap-1.5 ${
               profile
                 ? ""
-                : "bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:from-purple-700 hover:to-indigo-700"
+                : "bg-gradient-to-r from-amber-600 to-teal-700 text-white hover:from-amber-700 hover:to-teal-700"
             }`}
           >
             <Sliders className="h-3.5 w-3.5" />
@@ -125,7 +125,7 @@ export function PropertiesExplorer({
               aria-pressed={viewMode === "list"}
               className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === "list"
-                  ? "bg-indigo-600 text-white"
+                  ? "bg-teal-700 text-white"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -138,7 +138,7 @@ export function PropertiesExplorer({
               aria-pressed={viewMode === "split"}
               className={`hidden md:inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === "split"
-                  ? "bg-indigo-600 text-white"
+                  ? "bg-teal-700 text-white"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -151,7 +151,7 @@ export function PropertiesExplorer({
               aria-pressed={viewMode === "map"}
               className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === "map"
-                  ? "bg-indigo-600 text-white"
+                  ? "bg-teal-700 text-white"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >

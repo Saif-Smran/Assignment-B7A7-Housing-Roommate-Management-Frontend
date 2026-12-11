@@ -1,271 +1,105 @@
 "use client";
 
-import {
-  ArrowRight,
-  Building2,
-  Check,
-  Heart,
-  Loader2,
-  Mail,
-  MapPin,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
-import Link from "next/link";
+import { Building2, Mail, MapPin } from "lucide-react";
+import { BigBack, EyebrowPill, StatusDot, WaitlistForm } from "performative-ui";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 export function Footer() {
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [subscribed, setSubscribed] = useState(false);
+  const [subscribedEmail, setSubscribedEmail] = useState<string | null>(null);
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !email.includes("@")) {
+  const handleSubscribe = (submittedEmail: string) => {
+    const trimmed = submittedEmail.trim();
+    if (!trimmed || !trimmed.includes("@")) {
       toast.error("Please enter a valid email address.");
       return;
     }
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setSubscribed(true);
-      toast.success("Thank you for subscribing to UrbanMatch alerts!");
-      setEmail("");
-    }, 600);
+    setSubscribedEmail(trimmed);
+    toast.success("Subscribed to UrbanMatch room & roommate alerts!");
   };
 
   return (
-    <footer className="w-full border-t border-border/50 bg-muted/30 pt-16 pb-8 backdrop-blur-sm">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5 pb-12 border-b border-border/60">
-          {/* Brand & Description (2 columns on LG) */}
-          <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-600/20">
-                <Building2 className="h-5 w-5" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-heading text-xl font-bold tracking-tight text-foreground">
-                  Urban
-                  <span className="text-indigo-600 dark:text-indigo-400">
-                    Match
-                  </span>
-                </span>
-                <span className="text-[10px] font-medium text-muted-foreground -mt-1">
-                  Housing & Roommate Management Platform
-                </span>
-              </div>
-            </Link>
-
-            <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-              The premier platform connecting tenants with verified rental
-              properties, rooms, and compatible roommates with seamless Stripe
-              payments and maintenance tracking.
-            </p>
-
-            <div className="flex items-center gap-3 pt-2">
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-background/60 border border-border/40 px-3 py-1.5 rounded-full">
-                <ShieldCheck className="h-4 w-4 text-emerald-500" />
-                <span>Verified Listings</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-background/60 border border-border/40 px-3 py-1.5 rounded-full">
-                <Zap className="h-4 w-4 text-amber-500" />
-                <span>Instant Booking</span>
-              </div>
-            </div>
+    <div className="w-full border-t border-border/50 bg-background">
+      {/* Alert / Waitlist Strip powered by Performative UI WaitlistForm */}
+      <div className="border-b border-border/50 bg-muted/20 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-4xl flex flex-col items-center text-center gap-4">
+          <EyebrowPill icon={<StatusDot />}>
+            Weekly Dhaka &amp; Chattogram Drop Alerts
+          </EyebrowPill>
+          <div className="flex items-center gap-2 text-foreground">
+            <Building2 className="h-5 w-5 text-primary" />
+            <h3 className="font-heading text-xl sm:text-2xl font-bold tracking-tight">
+              Get Verified Room Alerts Before They Fill
+            </h3>
           </div>
-
-          {/* Column 1: Navigation Links */}
-          <div className="space-y-3">
-            <h4 className="font-heading text-sm font-semibold tracking-wider uppercase text-foreground">
-              Explore Platform
-            </h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>
-                <Link
-                  href="/"
-                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Home Overview
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/properties"
-                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Browse Properties & Rooms
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/about"
-                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  About Our Mission
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/faq"
-                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Frequently Asked Questions
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Contact Support
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 2: Dashboards & Roles */}
-          <div className="space-y-3">
-            <h4 className="font-heading text-sm font-semibold tracking-wider uppercase text-foreground">
-              User Dashboards
-            </h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>
-                <Link
-                  href="/dashboard/tenant"
-                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Tenant Portal
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dashboard/owner"
-                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Property Owner Portal
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dashboard/admin"
-                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Admin Analytics
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/login"
-                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Demo Credentials Login
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/register?role=OWNER"
-                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  List Your Property
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 3: Contact & Newsletter */}
-          <div className="space-y-3">
-            <h4 className="font-heading text-sm font-semibold tracking-wider uppercase text-foreground">
-              Stay Connected
-            </h4>
-            <p className="text-xs text-muted-foreground">
-              Subscribe for new property listings and roommate matching alerts
-              in Dhaka & major cities.
-            </p>
-            <form onSubmit={handleSubscribe} className="flex flex-col gap-2">
-              <div className="flex gap-1.5">
-                <label htmlFor="footer-newsletter-email" className="sr-only">
-                  Email address for housing alerts
-                </label>
-                <Input
-                  id="footer-newsletter-email"
-                  type="email"
-                  aria-label="Email address for housing alerts"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  className="h-9 text-xs rounded-xl bg-background border-border"
-                  disabled={loading || subscribed}
-                />
-                <Button
-                  type="submit"
-                  size="sm"
-                  aria-label="Subscribe to housing alerts"
-                  disabled={loading || subscribed}
-                  className="h-9 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shrink-0"
-                >
-                  {loading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : subscribed ? (
-                    <Check className="h-4 w-4 text-emerald-400" />
-                  ) : (
-                    <ArrowRight className="h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-              <span className="text-[10px] text-muted-foreground">
-                {subscribed
-                  ? "Subscribed! You will receive weekly rental highlights."
-                  : "No spam ever. Unsubscribe at any time."}
-              </span>
-            </form>
-
-            <div className="pt-2 space-y-1 text-xs text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
-                <span>Dhanmondi, Dhaka 1205, Bangladesh</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
-                <span>support@urbanmatch.app</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p className="flex items-center gap-1 text-center sm:text-left">
-            © {new Date().getFullYear()} UrbanMatch Housing Inc. Crafted with{" "}
-            <Heart className="h-3.5 w-3.5 text-rose-500 fill-rose-500 inline" />{" "}
-            for safer urban living.
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-xl">
+            Receive curated room openings, verified owner drops, and roommate
+            match highlights straight to your inbox.
           </p>
 
-          <div className="flex items-center gap-4">
-            <Link
-              href="/terms"
-              className="hover:text-foreground transition-colors"
-            >
-              Terms & Privacy
-            </Link>
-            <Link
-              href="/faq"
-              className="hover:text-foreground transition-colors"
-            >
-              FAQ
-            </Link>
-            <Link
-              href="/contact"
-              className="hover:text-foreground transition-colors"
-            >
-              Help Desk
-            </Link>
+          <WaitlistForm
+            placeholder="you@university.edu.bd"
+            ctaLabel={subscribedEmail ? "Subscribed" : "Notify Me"}
+            onSubmit={handleSubscribe}
+            footnote={
+              subscribedEmail
+                ? `Subscribed as ${subscribedEmail}. No spam ever.`
+                : "Dhanmondi, Dhaka 1205 · support@urbanmatch.app"
+            }
+          />
+
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-1 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-primary" />
+              Dhanmondi, Dhaka 1205, Bangladesh
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Mail className="h-3.5 w-3.5 text-primary" />
+              support@urbanmatch.app
+            </span>
           </div>
         </div>
       </div>
-    </footer>
+
+      {/* BigBack Wordmark Footer */}
+      <BigBack
+        company="UrbanMatch"
+        gradient
+        columns={[
+          {
+            heading: "Explore",
+            links: [
+              { label: "Home Overview", href: "/" },
+              { label: "Browse Rooms & Map", href: "/properties" },
+              { label: "About UrbanMatch", href: "/about" },
+              { label: "FAQ", href: "/faq" },
+            ],
+          },
+          {
+            heading: "Workspaces",
+            links: [
+              { label: "Tenant Portal", href: "/dashboard/tenant" },
+              { label: "Owner Portal", href: "/dashboard/owner" },
+              { label: "Admin Analytics", href: "/dashboard/admin" },
+              { label: "List Your Property", href: "/register?role=OWNER" },
+            ],
+          },
+          {
+            heading: "Trust & Support",
+            links: [
+              { label: "Sign In & Demo Access", href: "/login" },
+              { label: "Contact Support", href: "/contact" },
+              { label: "Terms & Privacy", href: "/terms" },
+            ],
+          },
+        ]}
+        social={[
+          { label: "Browse Rooms", href: "/properties" },
+          { label: "Terms & Privacy", href: "/terms" },
+          { label: "Help Desk", href: "/contact" },
+        ]}
+        copyright="© 2026 UrbanMatch Housing Inc."
+      />
+    </div>
   );
 }

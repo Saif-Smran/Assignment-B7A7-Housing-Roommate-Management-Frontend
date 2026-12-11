@@ -65,7 +65,7 @@ export function ConfirmDialog({
           disabled={isPending}
           onClick={onCancel}
           aria-label="Close confirmation dialog"
-          className="absolute right-4 top-4 rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
+          className="absolute right-4 top-4 rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 disabled:opacity-50"
         >
           <X className="h-4 w-4" />
         </button>
@@ -75,7 +75,7 @@ export function ConfirmDialog({
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
               variant === "destructive"
                 ? "bg-destructive/15 text-destructive"
-                : "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400"
+                : "bg-teal-600/15 text-teal-700 dark:text-teal-400"
             }`}
           >
             <AlertTriangle className="h-5 w-5" />

@@ -20,15 +20,14 @@ export function AccordionItem({
     <div
       className={cn(
         "w-full box-border rounded-2xl border border-border/60 bg-card overflow-hidden transition-[background-color,border-color,box-shadow] duration-200",
-        isOpen &&
-          "border-indigo-500/40 shadow-md shadow-indigo-500/5 bg-card/90",
+        isOpen && "border-teal-600/40 shadow-md shadow-teal-600/5 bg-card/90",
         className,
       )}
     >
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center justify-between p-5 text-left text-sm font-semibold font-heading text-foreground transition-colors hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer"
+        className="flex w-full items-center justify-between p-5 text-left text-sm font-semibold font-heading text-foreground transition-colors hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer"
         aria-expanded={isOpen}
       >
         <span className="flex-1 pr-4 text-left font-heading font-semibold text-sm text-foreground">
@@ -37,7 +36,7 @@ export function AccordionItem({
         <ChevronDown
           className={cn(
             "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300",
-            isOpen && "rotate-180 text-indigo-600 dark:text-indigo-400",
+            isOpen && "rotate-180 text-teal-700 dark:text-teal-400",
           )}
         />
       </button>
